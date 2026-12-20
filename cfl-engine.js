@@ -124,19 +124,32 @@ if (Q) Q.answers.forEach(function (text, k) {
 });
 
 /* ---------- Completion sound (plays only when a quiz is answered correctly) ---------- */
-var sound = C.completeSound ? new Audio(C.completeSound) : null, soundPlayed = false;
-if (sound) sound.preload = "auto";
-function primeSound() { /* phones only allow sound that starts from a tap: start it muted now, play it for real later */
-  if (!sound) return;
-  sound.muted = true;
-  function stop() { if (!soundPlayed) { sound.pause(); sound.currentTime = 0; } }
-  var p = sound.play();
-  if (p && p.then) p.then(stop, stop); else stop();
+/* Phones only allow sound that a tap starts. The tap on the right answer unlocks the sound player,
+   so the ball can drop a moment later when the green shows. */
+var sound = null, soundPlayed = false, actx = null, buf = null, AC = window.AudioContext || window.webkitAudioContext;
+if (C.completeSound) {
+  try { if (AC) actx = new AC(); } catch (x) { actx = null; }
+  if (actx && window.fetch) fetch(C.completeSound).then(function (r) { return r.arrayBuffer(); })
+    .then(function (a) { return new Promise(function (ok, no) { actx.decodeAudioData(a, ok, no); }); })
+    .then(function (b) { buf = b; }, function () {});
+  sound = new Audio(C.completeSound); sound.preload = "auto";
+}
+function primeSound() { /* runs inside the tap */
+  if (!C.completeSound) return;
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (x) {}   /* iPhone: play even with the ringer on silent */
+  if (actx) {
+    try { if (actx.resume) actx.resume(); var s = actx.createBufferSource(); s.buffer = actx.createBuffer(1, 1, 22050); s.connect(actx.destination); s.start(0); } catch (x) {}
+  } else if (sound) {
+    sound.muted = true;
+    var stop = function () { if (!soundPlayed) { sound.pause(); sound.currentTime = 0; } };
+    var p = sound.play(); if (p && p.then) p.then(stop, stop); else stop();
+  }
 }
 function playSound() {
-  if (!sound || soundPlayed) return;
-  soundPlayed = true; sound.pause(); sound.currentTime = 0; sound.muted = false;
-  var p = sound.play(); if (p && p.catch) p.catch(function () {});
+  if (!C.completeSound || soundPlayed) return;
+  soundPlayed = true;
+  if (actx && buf) { try { var s = actx.createBufferSource(); s.buffer = buf; s.connect(actx.destination); s.start(0); return; } catch (x) {} }
+  if (sound) { sound.pause(); sound.currentTime = 0; sound.muted = false; var p = sound.play(); if (p && p.catch) p.catch(function () {}); }
 }
 
 /* ---------- State ---------- */
