@@ -124,32 +124,44 @@ if (Q) Q.answers.forEach(function (text, k) {
 });
 
 /* ---------- Completion sound (plays only when a quiz is answered correctly) ---------- */
-/* Phones only allow sound that a tap starts. The tap on the right answer unlocks the sound player,
-   so the ball can drop a moment later when the green shows. */
-var sound = null, soundPlayed = false, actx = null, buf = null, AC = window.AudioContext || window.webkitAudioContext;
+/* Phones only allow sound that a tap starts. The tap on the right answer starts the ball sound,
+   timed to drop when the green shows. One sound player is shared by every lesson on the page. */
+var sound = null, soundPlayed = false, actx = null, AC = window.AudioContext || window.webkitAudioContext, SOUND_DELAY = 1.1;
+var cache = window.cflSoundCache = window.cflSoundCache || {};
 if (C.completeSound) {
-  try { if (AC) actx = new AC(); } catch (x) { actx = null; }
-  if (actx && window.fetch) fetch(C.completeSound).then(function (r) { return r.arrayBuffer(); })
+  try { if (AC) actx = window.cflAudioCtx = window.cflAudioCtx || new AC(); } catch (x) { actx = null; }
+  if (actx && window.fetch && !cache[C.completeSound]) cache[C.completeSound] = fetch(C.completeSound).then(function (r) { return r.arrayBuffer(); })
     .then(function (a) { return new Promise(function (ok, no) { actx.decodeAudioData(a, ok, no); }); })
-    .then(function (b) { buf = b; }, function () {});
+    .then(function (b) { cache[C.completeSound + "#buf"] = b; return b; }, function () { return null; });
   sound = new Audio(C.completeSound); sound.preload = "auto";
 }
-function primeSound() { /* runs inside the tap */
+function buffer() { return cache[C.completeSound + "#buf"] || null; }
+function startBuffer(when) {
+  var src = actx.createBufferSource(); src.buffer = buffer(); src.connect(actx.destination);
+  src.start(when ? actx.currentTime + when : 0);
+}
+function primeSound() { /* runs inside the tap on the right answer */
   if (!C.completeSound) return;
   try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (x) {}   /* iPhone: play even with the ringer on silent */
   if (actx) {
-    try { if (actx.resume) actx.resume(); var s = actx.createBufferSource(); s.buffer = actx.createBuffer(1, 1, 22050); s.connect(actx.destination); s.start(0); } catch (x) {}
-  } else if (sound) {
-    sound.muted = true;
-    var stop = function () { if (!soundPlayed) { sound.pause(); sound.currentTime = 0; } };
-    var p = sound.play(); if (p && p.then) p.then(stop, stop); else stop();
+    try {
+      if (actx.state !== "running" && actx.resume) actx.resume();
+      if (buffer()) { startBuffer(reduced() ? 0.3 : SOUND_DELAY); soundPlayed = true; return; }
+      var s = actx.createBufferSource(); s.buffer = actx.createBuffer(1, 1, 22050); s.connect(actx.destination); s.start(0);
+    } catch (x) {}
   }
+  if (sound) { try { sound.load(); } catch (x) {} }
 }
-function playSound() {
+function playSound() { /* when the green shows; only needed if the tap could not schedule it */
   if (!C.completeSound || soundPlayed) return;
   soundPlayed = true;
-  if (actx && buf) { try { var s = actx.createBufferSource(); s.buffer = buf; s.connect(actx.destination); s.start(0); return; } catch (x) {} }
-  if (sound) { sound.pause(); sound.currentTime = 0; sound.muted = false; var p = sound.play(); if (p && p.catch) p.catch(function () {}); }
+  if (actx && buffer()) {
+    try {
+      if (actx.state === "running") { startBuffer(0); return; }
+      if (actx.resume) { actx.resume().then(function () { startBuffer(0); }, function () {}); return; }
+    } catch (x) {}
+  }
+  if (sound) { sound.currentTime = 0; sound.muted = false; var p = sound.play(); if (p && p.catch) p.catch(function () {}); }
 }
 
 /* ---------- State ---------- */
