@@ -250,6 +250,8 @@ function render() {
 }
 /* Summary cards: the subtitle word is as large as fits its space */
 var big = String(C.type || "").toLowerCase() === "summary";
+/* Summary lessons with no video of their own play the shared placeholder video from GitHub. */
+if (big && !C.video) C.video = "https://cdn.jsdelivr.net/gh/CaddieForeLife/caddieforelife@main/summary-video.mp4";
 function fitBig() {
   if (!big || card.hidden || !card.classList.contains("cfl-big")) return;
   var t = card.querySelector(".step-title"), top = card.querySelector(".step-top"), m = probe.querySelector(".cfl-fit");
