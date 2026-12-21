@@ -215,6 +215,7 @@ function media(i) {
   if (c && c.video) return showVideo(c.video);
   videoEnd = null;
   if (old) old.remove(); img.hidden = false;
+  img.style.visibility = url ? "" : "hidden";   /* no picture yet: plain green box, no description text */
   if (!url) return img.removeAttribute("src");
   if (img.getAttribute("src") === url) return;
   var pre = new Image(); pre.onload = function () { if (pre.want === media.want) img.src = url; };
