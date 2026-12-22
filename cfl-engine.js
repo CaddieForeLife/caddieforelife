@@ -41,12 +41,12 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .step-card{position:relative;margin:10px 0;padding:0 16px 14px;border:5px solid #c5a059;border-radius:10px;color:#fff;box-shadow:0 6px 24px rgba(19,50,35,.08);overflow:hidden}
 .step-top{display:flex;align-items:center;justify-content:center;padding:17px 0}
 .step-title{width:calc(100% + 12px);max-width:none;margin:-9px -6px;padding:9px 6px;font:700 16px ${SERIF};color:#fffaf0;text-align:center;text-shadow:${GOLD};white-space:nowrap;overflow:hidden}
-.step-desc{--lines:var(--desc-lines);height:var(--desc-h);padding:10px 14px 10px 16px}
+.step-desc{--lines:var(--desc-lines);height:calc(var(--desc-h) + var(--fill,0px));padding:10px 14px 10px 16px}
 .cfl-no-title .step-top{display:none}
 .cfl-big .step-top{height:calc(var(--top-h) + var(--desc-h) - var(--obj-h) - var(--lh));padding:0}
-.cfl-big .step-desc{--lines:6;height:calc(var(--obj-h) + var(--lh))}
+.cfl-big .step-desc{--lines:6;height:calc(var(--obj-h) + var(--lh) + var(--fill,0px))}
 .cfl-big .step-title{line-height:1.15;text-transform:uppercase}
-.cfl-no-title .step-desc{--lines:var(--par-lines);height:calc(var(--par-fit,var(--par-lines)) * var(--lh) + 22px);margin-top:14px}
+.cfl-no-title .step-desc{--lines:var(--par-lines);height:calc(var(--par-fit,var(--par-lines)) * var(--lh) + 22px + var(--fill,0px));margin-top:14px}
 .action-frame{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 12px;padding-top:6px}
 .lesson-progress{grid-column:1/-1;font:600 14px/1.4 ${SYS};letter-spacing:.02em;color:#c5a059;text-align:center}
 .action-frame>.tap-hint{width:100%}
@@ -265,7 +265,21 @@ function render() {
   feedback.hidden = !S.result;
   inner(feedback).textContent = S.result ? (S.result === "correct" ? Q.right : Q.wrong) : "";
   media(i);
-  layout(); sticky(); fitBig();
+  layout(); sticky(); fitBig(); fillCard();
+}
+/* Phones: every card reaches down the screen so the space under it matches the space between the
+   section banner and the picture. The extra height goes into the text box, above and below the text. */
+function fillCard() {
+  if (card.hidden) return;
+  card.style.setProperty("--fill", "0px");
+  if ((innerWidth || document.documentElement.clientWidth) > 540) return;
+  var sc = scrollers(body)[0], d = document.scrollingElement || document.documentElement;
+  var avail = sc === d ? vh() : Math.min(vh(), sc.clientHeight);
+  /* positions from the page layout itself, so a card that is still sliding in measures the same */
+  var top = function (el) { var y = 0; for (; el && el !== body; el = el.offsetParent) y += el.offsetTop; return y; };
+  var a = top(anchor), gap = top(stage) - a - heading.offsetHeight;
+  var room = avail - (top(card) - a) - Math.max(0, gap) - card.offsetHeight;
+  if (room > 0) card.style.setProperty("--fill", Math.round(room) + "px");
 }
 /* Summary cards: the subtitle word is as large as fits its space */
 var big = String(C.type || "").toLowerCase() === "summary";
@@ -503,7 +517,7 @@ back.addEventListener("click", function () {
 render();
 setTimeout(function () { cards.map(function (c) { return c.image; }).concat([C.introImage, Q && Q.image]).forEach(function (u) { if (u) new Image().src = u; }); }, 200);
 var queued = 0, dropping = false;
-function relayout() { if (!queued && !dropping) queued = requestAnimationFrame(function () { queued = 0; layout(); sticky(); fitBig(); }); }
+function relayout() { if (!queued && !dropping) queued = requestAnimationFrame(function () { queued = 0; layout(); sticky(); fitBig(); fillCard(); }); }
 addEventListener("resize", relayout);
 if (window.visualViewport) visualViewport.addEventListener("resize", relayout);
 document.addEventListener("scroll", function () { if (!queued) queued = requestAnimationFrame(function () { queued = 0; sticky(); }); }, { capture: true, passive: true });
