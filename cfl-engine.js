@@ -184,15 +184,21 @@ addEventListener("message", function (e) {
   if (d.event === "ready") f.contentWindow.postMessage(JSON.stringify({ method: "addEventListener", value: "ended" }), "*");
   if (d.event === "ended" || (d.event === "onStateChange" && d.info === 0) || (d.event === "infoDelivery" && d.info && d.info.playerState === 0)) videoEnd();
 });
-function showVideo(u, onEnd) {
+function showVideo(u, onEnd, still) {
   var old = stage.querySelector("video,iframe");
   videoEnd = onEnd || null;
-  if (old && old.getAttribute("data-src") === u) return;
+  if (old && old.error) { old.remove(); old = null; }   /* a video that failed to load gets a fresh try */
+  if (old && old.getAttribute("data-src") === u) {
+    if (still && old.tagName === "VIDEO") { old.pause(); try { old.currentTime = 0.1; } catch (x) {} return; }
+    /* the opening frame is already showing: Play starts it from the beginning, with sound */
+    if (!still && old.tagName === "VIDEO" && old.paused) { old.muted = false; try { old.currentTime = 0; } catch (x) {} var q = old.play(); if (q && q.catch) q.catch(function () {}); }
+    return;
+  }
   if (old) old.remove();
   var mp4 = /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(u), v = document.createElement(mp4 ? "video" : "iframe"), e;
   v.setAttribute("data-src", u);
   if (mp4) {
-    v.src = u; v.controls = false; v.playsInline = true; v.setAttribute("playsinline", "");
+    v.src = still ? u + "#t=0.1" : u; v.preload = "auto"; v.controls = false; v.playsInline = true; v.setAttribute("playsinline", "");
     v.disablePictureInPicture = true; v.setAttribute("disablepictureinpicture", ""); v.setAttribute("disableremoteplayback", "");
     /* no controls: if a phone blocks the start, a tap on the video starts it (a tap never pauses) */
     v.addEventListener("click", function () { if (v.paused && !v.ended) { var q = v.play(); if (q && q.catch) q.catch(function () {}); } });
@@ -206,12 +212,13 @@ function showVideo(u, onEnd) {
     });
   }
   stage.appendChild(v); img.hidden = true;
-  if (mp4 && v.play) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  if (mp4 && v.play && !still) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
 }
 function media(i) {
   var c = i >= 1 && i <= n ? cards[i - 1] : null, url = i === 0 ? C.introImage : c ? c.image : Q && Q.image;
   var old = stage.querySelector("video,iframe");
   if (S.playing) return showVideo(C.video, videoDone);
+  if (i === 0 && big && C.video) return showVideo(C.video, null, true);   /* Summary: show the video's first frame until Play */
   if (c && c.video) return showVideo(c.video);
   videoEnd = null;
   if (old) old.remove(); img.hidden = false;
