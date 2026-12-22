@@ -25,7 +25,8 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .cfl-box{display:flex;flex-direction:column;justify-content:center;text-align:center;color:#fff;font:400 14px ${SYS};background:linear-gradient(135deg,var(--b1) 0%,var(--b2) 100%);border:1px solid var(--bb);border-radius:8px;box-shadow:inset 0 1px 1px rgba(255,255,255,.06);overflow:hidden}
 .cfl-paragraph-inner{display:block;width:100%;overflow:hidden;max-height:calc(var(--lines) * var(--lh))}
 .objective-box{--lines:4;height:var(--obj-h);padding:14px 16px 14px 18px}
-.objective-box>.cfl-paragraph-inner{width:var(--obj-w,100%);align-self:center}
+.cfl-box>.cfl-paragraph-inner,.cfl-sam{width:min(100%,calc((100% - var(--sam-off,0px)) * var(--sam-f,1)));align-self:center}
+.quiz-btn>.cfl-paragraph-inner{align-self:flex-start}
 .tap-hint{display:flex;align-items:center;justify-content:safe center;min-height:52px;padding:12px 10px;white-space:nowrap;overflow:hidden;font:700 20px/1.25 -apple-system,BlinkMacSystemFont,Roboto,sans-serif;letter-spacing:.03em;color:#fff;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.45);background:linear-gradient(135deg,var(--k1) 0%,var(--k2) 100%);border:1px solid var(--kb);border-radius:8px;box-shadow:inset 0 2px 1px rgba(255,255,255,.16),inset 0 -3px 1px rgba(0,0,0,.25),inset 1px 0 1px rgba(255,255,255,.05),inset -1px 0 1px rgba(0,0,0,.12)}
 .cfl-intro-begin{align-self:center;width:75%;margin-top:15px}
 .lesson-header,.cfl-green{background:#0b1f15;--b1:#163b29;--b2:#245c40;--bb:#4e6959;--k1:#193c2e;--k2:#2b5542;--kb:#536f5e}
@@ -283,7 +284,7 @@ function fitBig() {
 /* ---------- Sizes: one place for every measurement ---------- */
 var probe = document.createElement("div");
 probe.className = "cfl-probe cfl-green";
-probe.innerHTML = '<span class="step-title cfl-fit" style="display:inline-block;width:auto;margin:0;padding:0;line-height:1.15"></span><div class="step-title">X</div><div class="cfl-box step-desc" style="height:auto"><span>As the player exits the bunker, hand the putter directly to them and take their wedge. <strong>Never toss or leave the putter lying on the green.</strong> Wipe the wedge clean and secure it with the bucket technique.</span></div><div class="cfl-box"><span>X<br>X<br>X</span></div>' +
+probe.innerHTML = '<span class="step-title cfl-fit" style="display:inline-block;width:auto;margin:0;padding:0;line-height:1.15"></span><div class="step-title">X</div><div class="cfl-box step-desc" style="height:auto"><span class="cfl-sam">As the player exits the bunker, hand the putter directly to them and take their wedge. <strong>Never toss or leave the putter lying on the green.</strong> Wipe the wedge clean and secure it with the bucket technique.</span></div><div class="cfl-box"><span>X<br>X<br>X</span></div>' +
   '<div class="breadcrumb" style="position:absolute;width:auto;height:auto;flex:none"><span class="cfl-course-name-lines"><span>BAG CARRY • PUTTING GREEN</span><span>ON-COURSE FUNDAMENTALS</span></span></div>';
 body.appendChild(probe);
 function vh() { return window.visualViewport ? visualViewport.height : innerHeight; }
@@ -299,6 +300,17 @@ function layout() {
   var ref = probe.querySelector(".breadcrumb"), rs = ref.firstChild, bw = banner.clientWidth - 22, lo = 1, hi = 128;
   for (var k = 0; k < 16; k++) { var mid = (lo + hi) / 2; ref.style.fontSize = mid + "px"; if (rs.scrollWidth <= bw && rs.scrollHeight <= banner.clientHeight - 2) lo = mid; else hi = mid; }
   lo = Math.floor(lo * 10) / 10; setVar("--banner-px", Math.floor(Math.min(lo, (11 + lo) / 2) * 10) / 10 + "px");
+  /* every text box wraps its lines like the Samsung S25 (384 wide, Roboto), so the same text fills the same lines on every phone */
+  if (phone) {
+    var sb = probe.querySelector(".step-desc"), rf = document.createElement("span");
+    rf.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font-weight:400";
+    rf.textContent = "The caddie reads the green, offers the towel, and returns the ball with care.";
+    sb.appendChild(rf);
+    var fs = parseFloat(getComputedStyle(sb).fontSize) || 18, f = rf.getBoundingClientRect().width / (32.9905 * fs);
+    sb.removeChild(rf);
+    setVar("--sam-f", f > 0 && f < 1 ? f.toFixed(4) : 1);
+    setVar("--sam-off", Math.max(0, (document.documentElement.clientWidth || innerWidth) - 384) + "px");
+  } else { setVar("--sam-f", 1); setVar("--sam-off", "0px"); }
   /* text boxes: card text box = a full-length reference paragraph plus one line */
   probe.style.width = w - 42 + "px";
   var boxes = probe.querySelectorAll(".cfl-box"), lh = boxes[1].firstChild.getBoundingClientRect().height / 3;
@@ -308,17 +320,6 @@ function layout() {
   setVar("--desc-lines", Math.max(1, Math.min(6, Math.floor((desc - 22 + 0.5) / lh))));
   setVar("--par-lines", Math.max(1, Math.floor((top + desc - 36 + 0.5) / lh)));
   setVar("--obj-h", Math.ceil((5 * lh + 30) * 100) / 100 + "px");
-  /* objective lines wrap like the Samsung S25 on every phone, so the same text fills the same lines everywhere */
-  var ob = $(".objective-box"), oi = ob.querySelector(".cfl-paragraph-inner");
-  if (phone && oi) {
-    var rf = document.createElement("span");
-    rf.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap";
-    rf.textContent = "The caddie reads the green, offers the towel, and returns the ball with care.";
-    ob.appendChild(rf);
-    var full = ob.clientWidth - parseFloat(getComputedStyle(ob).paddingLeft) - parseFloat(getComputedStyle(ob).paddingRight);
-    setVar("--obj-w", Math.min(full, Math.floor(rf.getBoundingClientRect().width * 0.4715)) + "px");
-    ob.removeChild(rf);
-  } else setVar("--obj-w", "100%");
   setVar("--ans-h", Math.ceil(4.5 * lh + 22) + "px");
   setVar("--fb-h", Math.ceil(6 * lh + 26) + "px");
   /* opening: push the footer just below the screen on phones; later cards: room to scroll the section banner to the top */
