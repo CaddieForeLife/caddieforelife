@@ -25,8 +25,6 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .cfl-box{display:flex;flex-direction:column;justify-content:center;text-align:center;color:#fff;font:400 14px ${SYS};background:linear-gradient(135deg,var(--b1) 0%,var(--b2) 100%);border:1px solid var(--bb);border-radius:8px;box-shadow:inset 0 1px 1px rgba(255,255,255,.06);overflow:hidden}
 .cfl-paragraph-inner{display:block;width:100%;overflow:hidden;max-height:calc(var(--lines) * var(--lh))}
 .objective-box{--lines:4;height:var(--obj-h);padding:14px 16px 14px 18px}
-.cfl-box>.cfl-paragraph-inner,.cfl-sam{width:min(100%,calc((100% - var(--sam-off,0px)) * var(--sam-f,1)));align-self:center}
-.quiz-btn>.cfl-paragraph-inner{align-self:flex-start}
 .tap-hint{display:flex;align-items:center;justify-content:safe center;min-height:52px;padding:12px 10px;white-space:nowrap;overflow:hidden;font:700 20px/1.25 -apple-system,BlinkMacSystemFont,Roboto,sans-serif;letter-spacing:.03em;color:#fff;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.45);background:linear-gradient(135deg,var(--k1) 0%,var(--k2) 100%);border:1px solid var(--kb);border-radius:8px;box-shadow:inset 0 2px 1px rgba(255,255,255,.16),inset 0 -3px 1px rgba(0,0,0,.25),inset 1px 0 1px rgba(255,255,255,.05),inset -1px 0 1px rgba(0,0,0,.12)}
 .cfl-intro-begin{align-self:center;width:75%;margin-top:15px}
 .lesson-header,.cfl-green{background:#0b1f15;--b1:#163b29;--b2:#245c40;--bb:#4e6959;--k1:#193c2e;--k2:#2b5542;--kb:#536f5e}
@@ -41,12 +39,12 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .step-card{position:relative;margin:10px 0;padding:0 16px 14px;border:5px solid #c5a059;border-radius:10px;color:#fff;box-shadow:0 6px 24px rgba(19,50,35,.08);overflow:hidden}
 .step-top{display:flex;align-items:center;justify-content:center;padding:17px 0}
 .step-title{width:calc(100% + 12px);max-width:none;margin:-9px -6px;padding:9px 6px;font:700 16px ${SERIF};color:#fffaf0;text-align:center;text-shadow:${GOLD};white-space:nowrap;overflow:hidden}
-.step-desc{--lines:var(--desc-lines);height:calc(var(--desc-h) + var(--fill,0px));padding:10px 14px 10px 16px}
+.step-desc{--lines:var(--desc-lines);height:var(--desc-h);padding:10px 14px 10px 16px}
 .cfl-no-title .step-top{display:none}
 .cfl-big .step-top{height:calc(var(--top-h) + var(--desc-h) - var(--obj-h) - var(--lh));padding:0}
-.cfl-big .step-desc{--lines:6;height:calc(var(--obj-h) + var(--lh) + var(--fill,0px))}
+.cfl-big .step-desc{--lines:6;height:calc(var(--obj-h) + var(--lh))}
 .cfl-big .step-title{line-height:1.15;text-transform:uppercase}
-.cfl-no-title .step-desc{--lines:var(--par-lines);height:calc(var(--par-fit,var(--par-lines)) * var(--lh) + 22px + var(--fill,0px));margin-top:14px}
+.cfl-no-title .step-desc{--lines:var(--par-lines);height:calc(var(--top-h) + var(--desc-h) - 14px);margin-top:14px}
 .action-frame{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 12px;padding-top:6px}
 .lesson-progress{grid-column:1/-1;font:600 14px/1.4 ${SYS};letter-spacing:.02em;color:#c5a059;text-align:center}
 .action-frame>.tap-hint{width:100%}
@@ -265,21 +263,7 @@ function render() {
   feedback.hidden = !S.result;
   inner(feedback).textContent = S.result ? (S.result === "correct" ? Q.right : Q.wrong) : "";
   media(i);
-  layout(); sticky(); fitBig(); fillCard();
-}
-/* Phones: every card reaches down the screen so the space under it matches the space between the
-   section banner and the picture. The extra height goes into the text box, above and below the text. */
-function fillCard() {
-  if (card.hidden) return;
-  card.style.setProperty("--fill", "0px");
-  if ((innerWidth || document.documentElement.clientWidth) > 540) return;
-  var sc = scrollers(body)[0], d = document.scrollingElement || document.documentElement;
-  var avail = sc === d ? vh() : Math.min(vh(), sc.clientHeight);
-  /* positions from the page layout itself, so a card that is still sliding in measures the same */
-  var top = function (el) { var y = 0; for (; el && el !== body; el = el.offsetParent) y += el.offsetTop; return y; };
-  var a = top(anchor), gap = top(stage) - a - heading.offsetHeight;
-  var room = avail - (top(card) - a) - Math.max(0, gap) - card.offsetHeight;
-  if (room > 0) card.style.setProperty("--fill", Math.round(room) + "px");
+  layout(); sticky(); fitBig();
 }
 /* Summary cards: the subtitle word is as large as fits its space */
 var big = String(C.type || "").toLowerCase() === "summary";
@@ -289,9 +273,7 @@ if (C.video) C.video = fresh(C.video);
 function fitBig() {
   if (!big || card.hidden || !card.classList.contains("cfl-big")) return;
   var t = card.querySelector(".step-title"), top = card.querySelector(".step-top"), m = probe.querySelector(".cfl-fit");
-  /* the space the subtitle may use is measured from the card's full layout, then the area shrinks to the subtitle itself */
-  var v = function (k) { return parseFloat(R.style.getPropertyValue(k)) || 0; };
-  var w = top.clientWidth - 8, h = v("--top-h") + v("--desc-h") - v("--obj-h") - v("--lh") - 6, size = 200;
+  var w = top.clientWidth - 8, h = top.clientHeight - 6, size = 200;
   if (w <= 0 || h <= 0) return;
   m.style.textTransform = "uppercase";
   /* one size for the whole lesson: the largest at which every subtitle word fits */
@@ -305,13 +287,12 @@ function fitBig() {
   t.style.fontSize = "";
   var regular = parseFloat(getComputedStyle(t).fontSize);
   t.style.fontSize = Math.floor((regular + Math.max(regular, size)) / 2 * 10) / 10 + "px";
-  top.style.height = Math.ceil(t.getBoundingClientRect().height) + "px";   /* no empty space above or below the subtitle */
 }
 
 /* ---------- Sizes: one place for every measurement ---------- */
 var probe = document.createElement("div");
 probe.className = "cfl-probe cfl-green";
-probe.innerHTML = '<span class="step-title cfl-fit" style="display:inline-block;width:auto;margin:0;padding:0;line-height:1.15"></span><div class="step-title">X</div><div class="cfl-box step-desc" style="height:auto"><span class="cfl-sam">As the player exits the bunker, hand the putter directly to them and take their wedge. <strong>Never toss or leave the putter lying on the green.</strong> Wipe the wedge clean and secure it with the bucket technique.</span></div><div class="cfl-box"><span>X<br>X<br>X</span></div>' +
+probe.innerHTML = '<span class="step-title cfl-fit" style="display:inline-block;width:auto;margin:0;padding:0;line-height:1.15"></span><div class="step-title">X</div><div class="cfl-box step-desc" style="height:auto"><span>As the player exits the bunker, hand the putter directly to them and take their wedge. <strong>Never toss or leave the putter lying on the green.</strong> Wipe the wedge clean and secure it with the bucket technique.</span></div><div class="cfl-box"><span>X<br>X<br>X</span></div>' +
   '<div class="breadcrumb" style="position:absolute;width:auto;height:auto;flex:none"><span class="cfl-course-name-lines"><span>BAG CARRY • PUTTING GREEN</span><span>ON-COURSE FUNDAMENTALS</span></span></div>';
 body.appendChild(probe);
 function vh() { return window.visualViewport ? visualViewport.height : innerHeight; }
@@ -327,17 +308,6 @@ function layout() {
   var ref = probe.querySelector(".breadcrumb"), rs = ref.firstChild, bw = banner.clientWidth - 22, lo = 1, hi = 128;
   for (var k = 0; k < 16; k++) { var mid = (lo + hi) / 2; ref.style.fontSize = mid + "px"; if (rs.scrollWidth <= bw && rs.scrollHeight <= banner.clientHeight - 2) lo = mid; else hi = mid; }
   lo = Math.floor(lo * 10) / 10; setVar("--banner-px", Math.floor(Math.min(lo, (11 + lo) / 2) * 10) / 10 + "px");
-  /* every text box wraps its lines like the Samsung S25 (384 wide, Roboto), so the same text fills the same lines on every phone */
-  if (phone) {
-    var sb = probe.querySelector(".step-desc"), rf = document.createElement("span");
-    rf.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;font-weight:400";
-    rf.textContent = "The caddie reads the green, offers the towel, and returns the ball with care.";
-    sb.appendChild(rf);
-    var fs = parseFloat(getComputedStyle(sb).fontSize) || 18, f = rf.getBoundingClientRect().width / (32.9905 * fs);
-    sb.removeChild(rf);
-    setVar("--sam-f", f > 0 && f < 1 ? f.toFixed(4) : 1);
-    setVar("--sam-off", Math.max(0, (document.documentElement.clientWidth || innerWidth) - 384) + "px");
-  } else { setVar("--sam-f", 1); setVar("--sam-off", "0px"); }
   /* text boxes: card text box = a full-length reference paragraph plus one line */
   probe.style.width = w - 42 + "px";
   var boxes = probe.querySelectorAll(".cfl-box"), lh = boxes[1].firstChild.getBoundingClientRect().height / 3;
@@ -346,10 +316,6 @@ function layout() {
   setVar("--lh", lh + "px"); setVar("--desc-h", desc + "px"); setVar("--top-h", top + "px");
   setVar("--desc-lines", Math.max(1, Math.min(6, Math.floor((desc - 22 + 0.5) / lh))));
   setVar("--par-lines", Math.max(1, Math.floor((top + desc - 36 + 0.5) / lh)));
-  /* paragraph cards: the box is only as tall as the longest paragraph in this lesson, so no empty space above or below */
-  var pc = boxes[0].firstChild, keep = pc.innerHTML, most = 1, cap = Math.max(1, Math.floor((top + desc - 36 + 0.5) / lh));
-  cards.forEach(function (c) { if (c.title || !c.text) return; pc.innerHTML = c.text; most = Math.max(most, Math.round(pc.getBoundingClientRect().height / lh)); });
-  pc.innerHTML = keep; setVar("--par-fit", Math.min(most, cap));
   setVar("--obj-h", Math.ceil((5 * lh + 30) * 100) / 100 + "px");
   setVar("--ans-h", Math.ceil(4.5 * lh + 22) + "px");
   setVar("--fb-h", Math.ceil(6 * lh + 26) + "px");
@@ -517,7 +483,7 @@ back.addEventListener("click", function () {
 render();
 setTimeout(function () { cards.map(function (c) { return c.image; }).concat([C.introImage, Q && Q.image]).forEach(function (u) { if (u) new Image().src = u; }); }, 200);
 var queued = 0, dropping = false;
-function relayout() { if (!queued && !dropping) queued = requestAnimationFrame(function () { queued = 0; layout(); sticky(); fitBig(); fillCard(); }); }
+function relayout() { if (!queued && !dropping) queued = requestAnimationFrame(function () { queued = 0; layout(); sticky(); fitBig(); }); }
 addEventListener("resize", relayout);
 if (window.visualViewport) visualViewport.addEventListener("resize", relayout);
 document.addEventListener("scroll", function () { if (!queued) queued = requestAnimationFrame(function () { queued = 0; sticky(); }); }, { capture: true, passive: true });
