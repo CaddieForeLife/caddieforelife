@@ -46,7 +46,7 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .cfl-big .step-top{height:calc(var(--top-h) + var(--desc-h) - var(--obj-h) - var(--lh));padding:0}
 .cfl-big .step-desc{--lines:6;height:calc(var(--obj-h) + var(--lh))}
 .cfl-big .step-title{line-height:1.15;text-transform:uppercase}
-.cfl-no-title .step-desc{--lines:var(--par-lines);height:calc(var(--top-h) + var(--desc-h) - 14px);margin-top:14px}
+.cfl-no-title .step-desc{--lines:var(--par-lines);height:calc(var(--par-fit,var(--par-lines)) * var(--lh) + 22px);margin-top:14px}
 .action-frame{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 12px;padding-top:6px}
 .lesson-progress{grid-column:1/-1;font:600 14px/1.4 ${SYS};letter-spacing:.02em;color:#c5a059;text-align:center}
 .action-frame>.tap-hint{width:100%}
@@ -275,7 +275,9 @@ if (C.video) C.video = fresh(C.video);
 function fitBig() {
   if (!big || card.hidden || !card.classList.contains("cfl-big")) return;
   var t = card.querySelector(".step-title"), top = card.querySelector(".step-top"), m = probe.querySelector(".cfl-fit");
-  var w = top.clientWidth - 8, h = top.clientHeight - 6, size = 200;
+  /* the space the subtitle may use is measured from the card's full layout, then the area shrinks to the subtitle itself */
+  var v = function (k) { return parseFloat(R.style.getPropertyValue(k)) || 0; };
+  var w = top.clientWidth - 8, h = v("--top-h") + v("--desc-h") - v("--obj-h") - v("--lh") - 6, size = 200;
   if (w <= 0 || h <= 0) return;
   m.style.textTransform = "uppercase";
   /* one size for the whole lesson: the largest at which every subtitle word fits */
@@ -289,6 +291,7 @@ function fitBig() {
   t.style.fontSize = "";
   var regular = parseFloat(getComputedStyle(t).fontSize);
   t.style.fontSize = Math.floor((regular + Math.max(regular, size)) / 2 * 10) / 10 + "px";
+  top.style.height = Math.ceil(t.getBoundingClientRect().height) + "px";   /* no empty space above or below the subtitle */
 }
 
 /* ---------- Sizes: one place for every measurement ---------- */
@@ -329,6 +332,10 @@ function layout() {
   setVar("--lh", lh + "px"); setVar("--desc-h", desc + "px"); setVar("--top-h", top + "px");
   setVar("--desc-lines", Math.max(1, Math.min(6, Math.floor((desc - 22 + 0.5) / lh))));
   setVar("--par-lines", Math.max(1, Math.floor((top + desc - 36 + 0.5) / lh)));
+  /* paragraph cards: the box is only as tall as the longest paragraph in this lesson, so no empty space above or below */
+  var pc = boxes[0].firstChild, keep = pc.innerHTML, most = 1, cap = Math.max(1, Math.floor((top + desc - 36 + 0.5) / lh));
+  cards.forEach(function (c) { if (c.title || !c.text) return; pc.innerHTML = c.text; most = Math.max(most, Math.round(pc.getBoundingClientRect().height / lh)); });
+  pc.innerHTML = keep; setVar("--par-fit", Math.min(most, cap));
   setVar("--obj-h", Math.ceil((5 * lh + 30) * 100) / 100 + "px");
   setVar("--ans-h", Math.ceil(4.5 * lh + 22) + "px");
   setVar("--fb-h", Math.ceil(6 * lh + 26) + "px");
