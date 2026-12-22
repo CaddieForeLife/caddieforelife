@@ -129,8 +129,11 @@ if (Q) Q.answers.forEach(function (text, k) {
 /* Phones only allow sound that a tap starts. The tap on an answer starts its sound,
    timed to play when the green or red shows. One sound player is shared by every lesson on the page.
    The wrong-answer sound sits next to the ball sound on GitHub (wrong-answer.mp3). */
+/* files from GitHub get the hour added to their address, so phones pick up a replaced sound or video within the hour */
+function fresh(u) { return /^https:\/\/cdn\.jsdelivr\.net\//.test(u) ? u + (u.indexOf("?") < 0 ? "?" : "&") + "v=" + Math.floor(Date.now() / 3600000) : u; }
 var SOUNDS = { correct: C.completeSound || "", incorrect: C.missSound || "" };
 if (!SOUNDS.incorrect && /ball-in-hole\.mp3/.test(SOUNDS.correct)) SOUNDS.incorrect = SOUNDS.correct.replace("ball-in-hole.mp3", "wrong-answer.mp3");
+SOUNDS.correct = fresh(SOUNDS.correct); SOUNDS.incorrect = fresh(SOUNDS.incorrect);
 var soundPlayed = false, actx = null, AC = window.AudioContext || window.webkitAudioContext, SOUND_DELAY = 1.1, players = {};
 var cache = window.cflSoundCache = window.cflSoundCache || {};
 if (SOUNDS.correct || SOUNDS.incorrect) {
@@ -268,6 +271,7 @@ function render() {
 var big = String(C.type || "").toLowerCase() === "summary";
 /* Summary lessons with no video of their own play the shared placeholder video from GitHub. */
 if (big && !C.video) C.video = "https://cdn.jsdelivr.net/gh/CaddieForeLife/caddieforelife@main/summary-video.mp4";
+if (C.video) C.video = fresh(C.video);
 function fitBig() {
   if (!big || card.hidden || !card.classList.contains("cfl-big")) return;
   var t = card.querySelector(".step-title"), top = card.querySelector(".step-top"), m = probe.querySelector(".cfl-fit");
