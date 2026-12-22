@@ -125,45 +125,51 @@ if (Q) Q.answers.forEach(function (text, k) {
   $(".quiz-options").appendChild(b); answers.push(b);
 });
 
-/* ---------- Completion sound (plays only when a quiz is answered correctly) ---------- */
-/* Phones only allow sound that a tap starts. The tap on the right answer starts the ball sound,
-   timed to drop when the green shows. One sound player is shared by every lesson on the page. */
-var sound = null, soundPlayed = false, actx = null, AC = window.AudioContext || window.webkitAudioContext, SOUND_DELAY = 1.1;
+/* ---------- Quiz sounds: the ball drops for a right answer, the crowd reacts to a wrong one ---------- */
+/* Phones only allow sound that a tap starts. The tap on an answer starts its sound,
+   timed to play when the green or red shows. One sound player is shared by every lesson on the page.
+   The wrong-answer sound sits next to the ball sound on GitHub (wrong-answer.mp3). */
+var SOUNDS = { correct: C.completeSound || "", incorrect: C.missSound || "" };
+if (!SOUNDS.incorrect && /ball-in-hole\.mp3/.test(SOUNDS.correct)) SOUNDS.incorrect = SOUNDS.correct.replace("ball-in-hole.mp3", "wrong-answer.mp3");
+var soundPlayed = false, actx = null, AC = window.AudioContext || window.webkitAudioContext, SOUND_DELAY = 1.1, players = {};
 var cache = window.cflSoundCache = window.cflSoundCache || {};
-if (C.completeSound) {
+if (SOUNDS.correct || SOUNDS.incorrect) {
   try { if (AC) actx = window.cflAudioCtx = window.cflAudioCtx || new AC(); } catch (x) { actx = null; }
-  if (actx && window.fetch && !cache[C.completeSound]) cache[C.completeSound] = fetch(C.completeSound).then(function (r) { return r.arrayBuffer(); })
-    .then(function (a) { return new Promise(function (ok, no) { actx.decodeAudioData(a, ok, no); }); })
-    .then(function (b) { cache[C.completeSound + "#buf"] = b; return b; }, function () { return null; });
-  sound = new Audio(C.completeSound); sound.preload = "auto";
+  ["correct", "incorrect"].forEach(function (k) {
+    var u = SOUNDS[k]; if (!u) return;
+    if (actx && window.fetch && !cache[u]) cache[u] = fetch(u).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      .then(function (a) { return new Promise(function (ok, no) { actx.decodeAudioData(a, ok, no); }); })
+      .then(function (b) { cache[u + "#buf"] = b; return b; }, function () { return null; });
+    players[k] = new Audio(u); players[k].preload = "auto";
+  });
 }
-function buffer() { return cache[C.completeSound + "#buf"] || null; }
-function startBuffer(when) {
-  var src = actx.createBufferSource(); src.buffer = buffer(); src.connect(actx.destination);
+function buffer(k) { return SOUNDS[k] ? cache[SOUNDS[k] + "#buf"] || null : null; }
+function startBuffer(k, when) {
+  var src = actx.createBufferSource(); src.buffer = buffer(k); src.connect(actx.destination);
   src.start(when ? actx.currentTime + when : 0);
 }
-function primeSound() { /* runs inside the tap on the right answer */
-  if (!C.completeSound) return;
+function primeSound(k) { /* runs inside the tap on an answer */
+  if (!SOUNDS[k]) return;
   try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (x) {}   /* iPhone: play even with the ringer on silent */
   if (actx) {
     try {
       if (actx.state !== "running" && actx.resume) actx.resume();
-      if (buffer()) { startBuffer(reduced() ? 0.3 : SOUND_DELAY); soundPlayed = true; return; }
+      if (buffer(k)) { startBuffer(k, reduced() ? 0.3 : SOUND_DELAY); soundPlayed = true; return; }
       var s = actx.createBufferSource(); s.buffer = actx.createBuffer(1, 1, 22050); s.connect(actx.destination); s.start(0);
     } catch (x) {}
   }
-  if (sound) { try { sound.load(); } catch (x) {} }
+  if (players[k]) { try { players[k].load(); } catch (x) {} }
 }
-function playSound() { /* when the green shows; only needed if the tap could not schedule it */
-  if (!C.completeSound || soundPlayed) return;
+function playSound(k) { /* when the green or red shows; only needed if the tap could not schedule it */
+  if (!SOUNDS[k] || soundPlayed) return;
   soundPlayed = true;
-  if (actx && buffer()) {
+  if (actx && buffer(k)) {
     try {
-      if (actx.state === "running") { startBuffer(0); return; }
-      if (actx.resume) { actx.resume().then(function () { startBuffer(0); }, function () {}); return; }
+      if (actx.state === "running") { startBuffer(k, 0); return; }
+      if (actx.resume) { actx.resume().then(function () { startBuffer(k, 0); }, function () {}); return; }
     } catch (x) {}
   }
-  if (sound) { sound.currentTime = 0; sound.muted = false; var p = sound.play(); if (p && p.catch) p.catch(function () {}); }
+  var p = players[k]; if (p) { p.currentTime = 0; p.muted = false; var q = p.play(); if (q && q.catch) q.catch(function () {}); }
 }
 
 /* ---------- State ---------- */
@@ -441,7 +447,7 @@ function answer(k) {
   if (S.result) return;
   var tops = answers.map(function (b) { return b.getBoundingClientRect().top; });
   S.result = k === right ? "correct" : "incorrect"; S.chosen = k; S.wait = true; answeredAt = performance.now();
-  if (S.result === "correct") { soundPlayed = false; primeSound(); }
+  soundPlayed = false; primeSound(S.result);
   render();
   if (!reduced() && R.animate) answers.forEach(function (b, j) {
     var dy = tops[j] - b.getBoundingClientRect().top;
@@ -450,7 +456,7 @@ function answer(k) {
   revealTimer = setTimeout(reveal, 1800);
   showQuizEnd();
 }
-function reveal() { clearTimeout(revealTimer); if (S.wait) { S.wait = false; quiz.classList.remove("cfl-wait"); if (S.result === "correct") playSound(); } }
+function reveal() { clearTimeout(revealTimer); if (S.wait) { S.wait = false; quiz.classList.remove("cfl-wait"); playSound(S.result); } }
 function showQuizEnd() {
   requestAnimationFrame(function () { requestAnimationFrame(function () {
     glide(quiz, "bottom", 1000, EASE.inOut, function () { var left = 1100 - (performance.now() - answeredAt); clearTimeout(revealTimer); revealTimer = setTimeout(reveal, Math.max(0, left)); });
