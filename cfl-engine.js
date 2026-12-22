@@ -25,6 +25,7 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .cfl-box{display:flex;flex-direction:column;justify-content:center;text-align:center;color:#fff;font:400 14px ${SYS};background:linear-gradient(135deg,var(--b1) 0%,var(--b2) 100%);border:1px solid var(--bb);border-radius:8px;box-shadow:inset 0 1px 1px rgba(255,255,255,.06);overflow:hidden}
 .cfl-paragraph-inner{display:block;width:100%;overflow:hidden;max-height:calc(var(--lines) * var(--lh))}
 .objective-box{--lines:4;height:var(--obj-h);padding:14px 16px 14px 18px}
+.objective-box>.cfl-paragraph-inner{width:var(--obj-w,100%);align-self:center}
 .tap-hint{display:flex;align-items:center;justify-content:safe center;min-height:52px;padding:12px 10px;white-space:nowrap;overflow:hidden;font:700 20px/1.25 -apple-system,BlinkMacSystemFont,Roboto,sans-serif;letter-spacing:.03em;color:#fff;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.45);background:linear-gradient(135deg,var(--k1) 0%,var(--k2) 100%);border:1px solid var(--kb);border-radius:8px;box-shadow:inset 0 2px 1px rgba(255,255,255,.16),inset 0 -3px 1px rgba(0,0,0,.25),inset 1px 0 1px rgba(255,255,255,.05),inset -1px 0 1px rgba(0,0,0,.12)}
 .cfl-intro-begin{align-self:center;width:75%;margin-top:15px}
 .lesson-header,.cfl-green{background:#0b1f15;--b1:#163b29;--b2:#245c40;--bb:#4e6959;--k1:#193c2e;--k2:#2b5542;--kb:#536f5e}
@@ -307,6 +308,17 @@ function layout() {
   setVar("--desc-lines", Math.max(1, Math.min(6, Math.floor((desc - 22 + 0.5) / lh))));
   setVar("--par-lines", Math.max(1, Math.floor((top + desc - 36 + 0.5) / lh)));
   setVar("--obj-h", Math.ceil((5 * lh + 30) * 100) / 100 + "px");
+  /* objective lines wrap like the Samsung S25 on every phone, so the same text fills the same lines everywhere */
+  var ob = $(".objective-box"), oi = ob.querySelector(".cfl-paragraph-inner");
+  if (phone && oi) {
+    var rf = document.createElement("span");
+    rf.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap";
+    rf.textContent = "The caddie reads the green, offers the towel, and returns the ball with care.";
+    ob.appendChild(rf);
+    var full = ob.clientWidth - parseFloat(getComputedStyle(ob).paddingLeft) - parseFloat(getComputedStyle(ob).paddingRight);
+    setVar("--obj-w", Math.min(full, Math.floor(rf.getBoundingClientRect().width * 0.4715)) + "px");
+    ob.removeChild(rf);
+  } else setVar("--obj-w", "100%");
   setVar("--ans-h", Math.ceil(4.5 * lh + 22) + "px");
   setVar("--fb-h", Math.ceil(6 * lh + 26) + "px");
   /* opening: push the footer just below the screen on phones; later cards: room to scroll the section banner to the top */
