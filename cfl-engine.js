@@ -1,6 +1,7 @@
 /* CaddieForeLife card engine v2 — builds the whole lesson from cflContent.
    One card on screen at a time. Card colors: green, blue, red. A card without a title is a paragraph card.
-   A card with "video" plays it in the 16:9 box. The quiz is optional. */
+   A card with "video" plays it in the 16:9 box. The quiz is optional.
+   A picture link ending in .mp4 plays as a silent animation that loops on its own. */
 (function () {
 var C = window.cflContent, R = document.getElementById("cfl-lesson-root");
 if (!C || !R || R.getAttribute("data-cfl")) return;
@@ -223,12 +224,32 @@ function showVideo(u, onEnd, still) {
   stage.appendChild(v); img.hidden = true;
   if (mp4 && v.play && !still) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
 }
+/* Animations: a picture link that ends in .mp4 plays silently and loops, with no tap.
+   If a phone holds it back (low power mode), a tap on it starts it. */
+function isMp4(u) { return /\.(mp4|webm|m4v)(\?|#|$)/i.test(u || ""); }
+function showLoop(u) {
+  var old = stage.querySelector("video,iframe");
+  videoEnd = null;
+  if (old && old.getAttribute("data-src") === u && !old.error) { img.hidden = true; return; }
+  if (old) old.remove();
+  var v = document.createElement("video");
+  v.setAttribute("data-src", u);
+  v.muted = true; v.defaultMuted = true; v.setAttribute("muted", "");
+  v.loop = true; v.autoplay = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.setAttribute("autoplay", "");
+  v.preload = "auto"; v.controls = false;
+  v.disablePictureInPicture = true; v.setAttribute("disablepictureinpicture", ""); v.setAttribute("disableremoteplayback", "");
+  v.src = u;
+  v.addEventListener("click", function () { if (v.paused) { var q = v.play(); if (q && q.catch) q.catch(function () {}); } });
+  stage.appendChild(v); img.hidden = true;
+  var p = v.play(); if (p && p.catch) p.catch(function () {});
+}
 function media(i) {
   var c = i >= 1 && i <= n ? cards[i - 1] : null, url = i === 0 ? C.introImage : c ? c.image : Q && Q.image;
   var old = stage.querySelector("video,iframe");
   if (S.playing) return showVideo(C.video, videoDone);
   if (i === 0 && big && C.video) return showVideo(C.video, null, true);   /* Summary: show the video's first frame until Play */
   if (c && c.video) return showVideo(c.video);
+  if (isMp4(url)) return showLoop(fresh(url));
   videoEnd = null;
   if (old) old.remove(); img.hidden = false;
   img.style.visibility = url ? "" : "hidden";   /* no picture yet: plain green box, no description text */
@@ -252,7 +273,7 @@ function render() {
     if (frame.parentNode !== card) card.appendChild(frame);
   }
   if (isQuiz && frame.parentNode !== quiz) quiz.appendChild(frame);
-  var lastSummary = big && isCard && i === total;   /* last Summary card: one Complete button, no Back */
+  var lastSummary = !Q && isCard && i === total;   /* last card of a lesson with no quiz (Introduction, Summary): one Complete button, no Back */
   frame.classList.toggle("cfl-solo", !!isQuiz || lastSummary);
   count.textContent = i + " of " + total;
   back.hidden = (isQuiz && !!S.result) || lastSummary;
@@ -481,7 +502,7 @@ back.addEventListener("click", function () {
   if (!unclip.again) { unclip.again = 1; setTimeout(unclip, 500); }
 })();
 render();
-setTimeout(function () { cards.map(function (c) { return c.image; }).concat([C.introImage, Q && Q.image]).forEach(function (u) { if (u) new Image().src = u; }); }, 200);
+setTimeout(function () { cards.map(function (c) { return c.image; }).concat([C.introImage, Q && Q.image]).forEach(function (u) { if (u && !isMp4(u)) new Image().src = u; }); }, 200);
 var queued = 0, dropping = false;
 function relayout() { if (!queued && !dropping) queued = requestAnimationFrame(function () { queued = 0; layout(); sticky(); fitBig(); }); }
 addEventListener("resize", relayout);
