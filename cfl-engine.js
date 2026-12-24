@@ -227,6 +227,13 @@ function showVideo(u, onEnd, still) {
 /* Animations: a picture link that ends in .mp4 plays silently and loops, with no tap.
    If a phone holds it back (low power mode), a tap on it starts it. */
 function isMp4(u) { return /\.(mp4|webm|m4v)(\?|#|$)/i.test(u || ""); }
+/* The clean green shows at once, so the box is never blank while an animation loads. */
+var STILL = "https://cdn.jsdelivr.net/gh/CaddieForeLife/caddieforelife@main/images/green-still.jpg";
+function posterOf(u) { return fresh(STILL); }   /* one shared green picture: loads once, then shows instantly on every card */
+function warmNext(i) {   /* quietly fetch the next card's animation so Next feels instant */
+  var c = i + 1 >= 1 && i + 1 <= n ? cards[i] : null, u = c && c.image;
+  if (u && isMp4(u) && window.fetch) { try { fetch(fresh(u), { mode: "no-cors" }).catch(function () {}); } catch (e) {} }
+}
 function showLoop(u) {
   var old = stage.querySelector("video,iframe");
   videoEnd = null;
@@ -238,6 +245,7 @@ function showLoop(u) {
   v.loop = true; v.autoplay = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.setAttribute("autoplay", "");
   v.preload = "auto"; v.controls = false;
   v.disablePictureInPicture = true; v.setAttribute("disablepictureinpicture", ""); v.setAttribute("disableremoteplayback", "");
+  v.poster = posterOf(u);
   v.src = u;
   v.addEventListener("click", function () { if (v.paused) { var q = v.play(); if (q && q.catch) q.catch(function () {}); } });
   stage.appendChild(v); img.hidden = true;
@@ -249,7 +257,7 @@ function media(i) {
   if (S.playing) return showVideo(C.video, videoDone);
   if (i === 0 && big && C.video) return showVideo(C.video, null, true);   /* Summary: show the video's first frame until Play */
   if (c && c.video) return showVideo(c.video);
-  if (isMp4(url)) return showLoop(fresh(url));
+  if (isMp4(url)) { showLoop(fresh(url)); return warmNext(i); }
   videoEnd = null;
   if (old) old.remove(); img.hidden = false;
   img.style.visibility = url ? "" : "hidden";   /* no picture yet: plain green box, no description text */
@@ -502,7 +510,7 @@ back.addEventListener("click", function () {
   if (!unclip.again) { unclip.again = 1; setTimeout(unclip, 500); }
 })();
 render();
-setTimeout(function () { cards.map(function (c) { return c.image; }).concat([C.introImage, Q && Q.image]).forEach(function (u) { if (u && !isMp4(u)) new Image().src = u; }); }, 200);
+setTimeout(function () { cards.map(function (c) { return c.image; }).concat([C.introImage, Q && Q.image]).forEach(function (u) { if (u) new Image().src = isMp4(u) ? posterOf(u) : u; }); }, 200);
 var queued = 0, dropping = false;
 function relayout() { if (!queued && !dropping) queued = requestAnimationFrame(function () { queued = 0; layout(); sticky(); fitBig(); }); }
 addEventListener("resize", relayout);
