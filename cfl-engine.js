@@ -229,6 +229,7 @@ function showVideo(u, onEnd, still) {
 function isMp4(u) { return /\.(mp4|webm|m4v)(\?|#|$)/i.test(u || ""); }
 /* The clean green shows at once, so the box is never blank while an animation loads. */
 var STILL = "https://cdn.jsdelivr.net/gh/CaddieForeLife/caddieforelife@main/images/green-still.jpg";
+var BLOBS = {}, LOADING = false;   /* animations already downloaded for this lesson, and whether they are still coming */
 function posterOf(u) { return fresh(STILL); }   /* one shared green picture: loads once, then shows instantly on every card */
 function warmNext(i) {   /* quietly fetch the next card's animation so Next feels instant */
   var c = i + 1 >= 1 && i + 1 <= n ? cards[i] : null, u = c && c.image;
@@ -257,7 +258,7 @@ function media(i) {
   if (S.playing) return showVideo(C.video, videoDone);
   if (i === 0 && big && C.video) return showVideo(C.video, null, true);   /* Summary: show the video's first frame until Play */
   if (c && c.video) return showVideo(c.video);
-  if (isMp4(url)) { showLoop(fresh(url)); return warmNext(i); }
+  if (isMp4(url)) { if (BLOBS[url]) return showLoop(BLOBS[url]); showLoop(fresh(url)); return warmNext(i); }
   videoEnd = null;
   if (old) old.remove(); img.hidden = false;
   img.style.visibility = url ? "" : "hidden";   /* no picture yet: plain green box, no description text */
@@ -482,7 +483,7 @@ function showQuizEnd() {
     glide(quiz, "bottom", 1000, EASE.inOut, function () { var left = 1100 - (performance.now() - answeredAt); clearTimeout(revealTimer); revealTimer = setTimeout(reveal, Math.max(0, left)); });
   }); });
 }
-begin.addEventListener("click", function () { if (S.playing) return; if (S.i === 0 && !S.started) start(); else reset(false); });
+begin.addEventListener("click", function () { if (S.playing || LOADING) return; if (S.i === 0 && !S.started) start(); else reset(false); });
 next.addEventListener("click", function () {
   if (!S.i) return;
   if (S.result === "incorrect") return glide(R, "top", 800, EASE.inOut);
@@ -510,7 +511,39 @@ back.addEventListener("click", function () {
   if (!unclip.again) { unclip.again = 1; setTimeout(unclip, 500); }
 })();
 render();
-setTimeout(function () { cards.map(function (c) { return c.image; }).concat([C.introImage, Q && Q.image]).forEach(function (u) { if (u) new Image().src = isMp4(u) ? posterOf(u) : u; }); }, 200);
+/* Load the whole lesson up front: every picture and animation is fetched while the opening card shows.
+   Begin fills with gold as it loads and turns on when everything is ready (or after 15 seconds at most). */
+(function preloadAll() {
+  var list = [], seen = {};
+  cards.map(function (c) { return c.image; }).concat([C.introImage, Q && Q.image, STILL]).forEach(function (u) { if (u && !seen[u]) { seen[u] = 1; list.push(u); } });
+  var total = list.length, done = 0, finished = false;
+  if (!total) return;
+  LOADING = true;
+  var label = begin.textContent;
+  function paint() {
+    var p = Math.round(done / total * 100);
+    begin.style.backgroundImage = "linear-gradient(90deg,rgba(197,161,91,.45) " + p + "%,transparent " + p + "%),linear-gradient(135deg,var(--k1) 0%,var(--k2) 100%)";
+    begin.textContent = (B.loading || "Loading") + " " + p + "%";
+    begin.style.opacity = ".85";
+  }
+  function finish() {
+    if (finished) return; finished = true; LOADING = false;
+    begin.style.backgroundImage = ""; begin.style.opacity = "";
+    begin.textContent = S.black ? B.startOver || "Start Over" : B.begin || "Begin";
+  }
+  function one() { done++; paint(); if (done >= total) finish(); }
+  paint();
+  setTimeout(finish, 15000);
+  list.forEach(function (u) {
+    if (isMp4(u) && window.fetch && window.URL && URL.createObjectURL) {
+      fetch(fresh(u)).then(function (r) { if (!r.ok) throw 0; return r.blob(); })
+        .then(function (b) { BLOBS[u] = URL.createObjectURL(b); one(); })
+        .catch(function () { one(); });
+    } else {
+      var im = new Image(); im.onload = im.onerror = one; im.src = u === STILL ? fresh(u) : u;
+    }
+  });
+})();
 var queued = 0, dropping = false;
 function relayout() { if (!queued && !dropping) queued = requestAnimationFrame(function () { queued = 0; layout(); sticky(); fitBig(); }); }
 addEventListener("resize", relayout);
