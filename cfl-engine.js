@@ -291,7 +291,7 @@ function render() {
   quiz.className = "quiz-box" + (S.result ? " cfl-done cfl-" + S.result : "") + (S.wait ? " cfl-wait" : "");
   answers.forEach(function (b, k) { b.disabled = !!S.result; b.classList.toggle("cfl-chosen", k === S.chosen); b.classList.toggle("cfl-right", S.result === "correct" && k === right); });
   feedback.hidden = !S.result;
-  inner(feedback).textContent = S.result ? (S.result === "correct" ? Q.right : Q.wrong) : "";
+  inner(feedback).innerHTML = S.result ? (S.result === "correct" ? Q.right : Q.wrong) : "";
   media(i);
   layout(); sticky(); fitBig();
 }
