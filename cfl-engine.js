@@ -50,6 +50,7 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .lesson-progress{grid-column:1/-1;font:600 14px/1.4 ${SYS};letter-spacing:.02em;color:#c5a059;text-align:center}
 .action-frame>.tap-hint{width:100%}
 .cfl-solo>.tap-hint{grid-column:1/-1;width:75%;justify-self:center;padding:12px 32px 12px 30px}
+#R.cfl-tight .lesson-header{padding-top:12px;padding-bottom:9px}#R.cfl-tight .cfl-intro-begin{margin-top:8px}#R.cfl-tight .section-heading{margin-bottom:4px}#R.cfl-tight .diagram-card{margin-bottom:1px}#R.cfl-tight .step-card{margin:3px 0;padding-bottom:6px}#R.cfl-tight .step-top{padding:8px 0}#R.cfl-tight .cfl-no-title .step-desc{margin-top:4px}#R.cfl-tight .action-frame{padding-top:2px}
 .cfl-quiz-heading{z-index:26;margin:10px 0 20px;padding-left:calc(10px + .25em);letter-spacing:.25em}
 .quiz-box{margin-bottom:10px;padding:14px 16px;border:5px solid #c5a059;border-radius:10px;background:#000;color:#fff;box-shadow:0 6px 24px rgba(19,50,35,.08);--b1:#171b19;--b2:#303733;--bb:#59665e;--k1:#171b19;--k2:#303733;--kb:#59665e}
 .quiz-options{display:flex;flex-direction:column;gap:14px}
@@ -109,6 +110,9 @@ function inner(el) { return el.querySelector(".cfl-paragraph-inner"); }
 var bl = banner.querySelectorAll(".cfl-course-name-lines>span");
 bl[0].textContent = (C.banner || [])[0] || ""; bl[1].textContent = (C.banner || [])[1] || "";
 $(".lesson-title").textContent = C.title || "";
+/* Lesson title: shrink only as much as needed so it fits narrow phones (wider phones keep 26px). */
+function fitTitle() { var t = $(".lesson-title"), s = 26; t.style.fontSize = ""; while (t.scrollWidth > t.clientWidth + 1 && s > 16) { s -= 0.5; t.style.fontSize = s + "px"; } }
+fitTitle(); window.addEventListener("resize", fitTitle); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitle);
 heading.firstChild.textContent = C.section || "";
 inner($(".objective-box")).innerHTML = C.intro || "";
 qhead.textContent = "◀︎ " + (B.selectOne || "Select One") + " ▶︎";
@@ -357,6 +361,26 @@ function layout() {
     pad = Math.max(0, Math.ceil(vh() - (footer.getBoundingClientRect().top - R.getBoundingClientRect().top - cur) + 2)) + "px";
   }
   body.style.paddingBottom = pad;
+  if (phone) tighten();
+}
+/* Short screens (e.g. Samsung with the LearnWorlds bar): tighten only the spaces between pieces so the whole card fits. Text, boxes and borders keep their size. */
+function lwBar() {
+  var h = vh(), el = document.elementFromPoint(innerWidth / 2, h - 2);
+  for (var e = el; e && e !== document.body; e = e.parentElement) {
+    if (R.contains(e)) return 0;
+    if (getComputedStyle(e).position === "fixed") return Math.max(0, h - e.getBoundingClientRect().top);
+  }
+  return 0;
+}
+function tighten() {
+  var was = R.classList.contains("cfl-tight"); R.classList.remove("cfl-tight");
+  var avail = vh() - lwBar(), need = 0, card = [].filter.call(R.querySelectorAll(".step-card"), function (c) { return c.offsetParent; })[0], dg = R.querySelector(".diagram-card");
+  if (S.i === 0 && !S.playing) { if (dg && dg.offsetParent) need = dg.getBoundingClientRect().bottom - R.getBoundingClientRect().top; }
+  else if (card && dg) { var om = function (e) { var cs = getComputedStyle(e); return e.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); };
+    need = om(heading) + om(dg) + om(card) - parseFloat(getComputedStyle(card).marginBottom); }
+  var tight = need > avail + 1;
+  if (tight) R.classList.add("cfl-tight");
+  if (tight !== was) relayout();
 }
 /* banners hand over at the top of the screen */
 function sticky() {
