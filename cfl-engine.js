@@ -50,7 +50,7 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .lesson-progress{grid-column:1/-1;font:600 14px/1.4 ${SYS};letter-spacing:.02em;color:#c5a059;text-align:center}
 .action-frame>.tap-hint{width:100%}
 .cfl-solo>.tap-hint{grid-column:1/-1;width:75%;justify-self:center;padding:12px 32px 12px 30px}
-#R.cfl-tight .lesson-header{padding-top:12px;padding-bottom:9px}#R.cfl-tight .cfl-intro-begin{margin-top:8px}#R.cfl-tight .section-heading{margin-bottom:4px}#R.cfl-tight .diagram-card{margin-bottom:1px}#R.cfl-tight .step-card{margin:3px 0;padding-bottom:6px}#R.cfl-tight .step-top{padding:8px 0}#R.cfl-tight .cfl-no-title .step-desc{margin-top:4px}#R.cfl-tight .action-frame{padding-top:2px}
+#R.cfl-tight .lesson-header{padding-top:12px;padding-bottom:9px}#R.cfl-tight .cfl-intro-begin{margin-top:8px}#R.cfl-tight .section-heading{margin-bottom:4px}#R.cfl-tight .diagram-card{margin-bottom:1px}#R.cfl-tight .step-card{margin:3px 0;padding-bottom:calc(6px + var(--tx,0px) / 2)}#R.cfl-tight .step-top{padding:calc(8px + var(--tx,0px) / 4) 0}#R.cfl-tight .cfl-no-title .step-desc{margin-top:4px}#R.cfl-tight .action-frame{padding-top:2px}
 .cfl-quiz-heading{z-index:26;margin:10px 0 20px;padding-left:calc(10px + .25em);letter-spacing:.25em}
 .quiz-box{margin-bottom:10px;padding:14px 16px;border:5px solid #c5a059;border-radius:10px;background:#000;color:#fff;box-shadow:0 6px 24px rgba(19,50,35,.08);--b1:#171b19;--b2:#303733;--bb:#59665e;--k1:#171b19;--k2:#303733;--kb:#59665e}
 .quiz-options{display:flex;flex-direction:column;gap:14px}
@@ -378,8 +378,12 @@ function tighten() {
   if (S.i === 0 && !S.playing) { if (dg && dg.offsetParent) need = dg.getBoundingClientRect().bottom - R.getBoundingClientRect().top; }
   else if (card && dg) { var om = function (e) { var cs = getComputedStyle(e); return e.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); };
     need = om(heading) + om(dg) + om(card) - parseFloat(getComputedStyle(card).marginBottom); }
-  var tight = need > avail + 1;
-  if (tight) R.classList.add("cfl-tight");
+  var tight = need > avail + 1, tx = 0;
+  if (tight) { R.classList.add("cfl-tight"); R.style.setProperty("--tx", "0px");
+    if (!(S.i === 0 && !S.playing) && card && dg) { var om2 = function (e) { var cs = getComputedStyle(e); return e.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); };
+      var need2 = om2(heading) + om2(dg) + om2(card) - parseFloat(getComputedStyle(card).marginBottom);
+      tx = Math.max(0, Math.min(18, Math.floor(avail - need2 - 4))); } }
+  R.style.setProperty("--tx", tx + "px");
   if (tight !== was) relayout();
 }
 /* banners hand over at the top of the screen */
