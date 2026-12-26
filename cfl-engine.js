@@ -16,12 +16,12 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 #R,#R *{box-sizing:border-box;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #R [hidden]{display:none!important}
 #R button{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.lesson-wrapper{background:#fff;border:1px solid #dfe5e1;border-top:0;border-radius:0 0 14px 14px;box-shadow:0 6px 24px rgba(19,50,35,.06);overflow:clip;display:flex;flex-direction:column}
+.lesson-wrapper{background:#c5a059;border:1px solid #dfe5e1;border-top:0;border-radius:0 0 14px 14px;box-shadow:0 6px 24px rgba(19,50,35,.06);overflow:clip;display:flex;flex-direction:column}
 .breadcrumb,.cfl-quiz-heading{position:sticky;top:0;z-index:24;flex:0 0 var(--bar);height:var(--bar);padding:0 10px;background:#fff;color:#c5a059;font:700 var(--banner-px) /1.22 ${SYS};letter-spacing:.08em;text-transform:uppercase;text-align:center;text-shadow:${LIFT};display:flex;align-items:center;justify-content:center}
 .cfl-course-name-lines{max-width:100%;overflow:hidden}
 .cfl-course-name-lines>span{display:block;white-space:nowrap;overflow:hidden;padding-left:.08em}
 #R.cfl-banner-off .breadcrumb,#R.cfl-heading-off #cfl-diagram-heading{visibility:hidden}
-.lesson-header{display:flex;flex-direction:column;margin:20px 10px 0;padding:24px 20px 15px;border:5px solid #c5a059;border-radius:12px;box-shadow:0 6px 24px rgba(19,50,35,.08);color:#fff}
+.lesson-header{display:flex;flex-direction:column;margin:20px 10px 0;padding:24px 20px 15px;border:0;border-radius:12px;box-shadow:0 6px 24px rgba(19,50,35,.08);color:#fff}
 .lesson-title{font:700 26px/1.22 ${SERIF};color:#fffaf0;text-align:center;text-shadow:${GOLD};white-space:nowrap;overflow:hidden;padding:8px 6px;margin:-8px -6px 2px}
 .cfl-box{display:flex;flex-direction:column;justify-content:center;text-align:center;color:#fff;font:400 14px ${SYS};background:linear-gradient(135deg,var(--b1) 0%,var(--b2) 100%);border:1px solid var(--bb);border-radius:8px;box-shadow:inset 0 1px 1px rgba(255,255,255,.06);overflow:hidden}
 .cfl-paragraph-inner{display:block;width:100%;overflow:hidden;max-height:calc(var(--lines) * var(--lh))}
@@ -35,9 +35,9 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .lesson-body{position:relative;display:flex;flex-direction:column;flex-shrink:0;padding:10px}
 .section-heading{position:sticky;top:0;z-index:25;display:flex;align-items:center;justify-content:center;padding:14px 0 9px;margin-bottom:20px;background:#fff;font:700 21px/1.22 ${SERIF};color:#133223;text-align:center;text-shadow:0 0 6px rgba(197,160,89,.7)}
 .section-heading>span{white-space:nowrap;overflow:hidden;max-width:100%;padding:6px;margin:-6px}
-.diagram-card{position:relative;margin-bottom:10px;border:5px solid #c5a059;border-radius:12px;background:#3d8a30;overflow:hidden;box-shadow:0 4px 14px rgba(197,160,89,.18)}
+.diagram-card{position:relative;margin-bottom:10px;border:0;border-radius:12px;background:#3d8a30;overflow:hidden;box-shadow:0 4px 14px rgba(197,160,89,.18)}
 .diagram-card>*{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#3d8a30;border:0}
-.step-card{position:relative;margin:10px 0;padding:0 16px 14px;border:5px solid #c5a059;border-radius:10px;color:#fff;box-shadow:0 6px 24px rgba(19,50,35,.08);overflow:hidden}
+.step-card{position:relative;margin:10px 0;padding:0 16px 14px;border:0;border-radius:10px;color:#fff;box-shadow:0 6px 24px rgba(19,50,35,.08);overflow:hidden}
 .step-top{display:flex;align-items:center;justify-content:center;padding:17px 0}
 .step-title{width:calc(100% + 12px);max-width:none;margin:-9px -6px;padding:9px 6px;font:700 16px ${SERIF};color:#fffaf0;text-align:center;text-shadow:${GOLD};white-space:nowrap;overflow:hidden}
 .step-desc{--lines:var(--desc-lines);height:var(--desc-h);padding:10px 14px 10px 16px}
@@ -52,7 +52,7 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .cfl-solo>.tap-hint{grid-column:1/-1;width:75%;justify-self:center;padding:12px 32px 12px 30px}
 #R.cfl-tight .lesson-header{padding-top:12px;padding-bottom:calc(9px + var(--tx,0px) / 2)}#R.cfl-tight .cfl-intro-begin{margin-top:calc(8px + var(--tx,0px) / 2)}#R.cfl-tight .section-heading{margin-bottom:4px}#R.cfl-tight .diagram-card{margin-bottom:1px}#R.cfl-tight .step-card{margin:3px 0;padding-bottom:calc(6px + var(--tx,0px) / 2)}#R.cfl-tight .step-top{padding:6px 0 2px}#R.cfl-tight .step-card:not(.cfl-no-title){padding-bottom:calc(10px + var(--tx,0px) * .75)}#R.cfl-tight .step-desc{height:calc(var(--desc-h) - 12px)}#R.cfl-tight .cfl-no-title .step-desc{margin-top:16px;height:calc(var(--top-h) + var(--desc-h) - 34px)}#R.cfl-tight .step-card.cfl-no-title{padding-bottom:calc(6px + var(--tx,0px))}#R.cfl-tight .action-frame{padding-top:10px}#R.cfl-tight .cfl-big .step-top{height:calc(var(--top-h) + var(--desc-h) - var(--obj-h) - var(--lh) - 28px);padding:0}#R.cfl-tight .cfl-big .step-desc{height:calc(var(--desc-h) - 42px)}#R.cfl-tight .step-card:not(.cfl-no-title) .action-frame{padding-top:calc(14px + var(--tx,0px) / 4)}
 .cfl-quiz-heading{z-index:26;margin:10px 0 20px;padding-left:calc(10px + .25em);letter-spacing:.25em}
-.quiz-box{margin-bottom:10px;padding:14px 16px;border:5px solid #c5a059;border-radius:10px;background:#000;color:#fff;box-shadow:0 6px 24px rgba(19,50,35,.08);--b1:#171b19;--b2:#303733;--bb:#59665e;--k1:#171b19;--k2:#303733;--kb:#59665e}
+.quiz-box{margin-bottom:10px;padding:14px 16px;border:0;border-radius:10px;background:#000;color:#fff;box-shadow:0 6px 24px rgba(19,50,35,.08);--b1:#171b19;--b2:#303733;--bb:#59665e;--k1:#171b19;--k2:#303733;--kb:#59665e}
 .quiz-options{display:flex;flex-direction:column;gap:14px}
 .quiz-btn{--lines:4;height:var(--ans-h);padding:10px 14px 10px 16px;text-align:left;align-items:flex-start}
 .quiz-btn .cfl-paragraph-inner{margin:auto 0}
@@ -61,14 +61,16 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .cfl-done .quiz-btn:not(.cfl-chosen):not(.cfl-right){background:#000;color:#959b98;border-color:transparent;box-shadow:none}
 .cfl-correct:not(.cfl-wait) .cfl-chosen,.cfl-correct:not(.cfl-wait) .quiz-feedback,.cfl-correct:not(.cfl-wait) .tap-hint{--b1:#163b29;--b2:#245c40;--bb:#4e6959;--k1:#163b29;--k2:#245c40;--kb:#4e6959}
 .cfl-incorrect:not(.cfl-wait) .cfl-chosen,.cfl-incorrect:not(.cfl-wait) .quiz-feedback,.cfl-incorrect:not(.cfl-wait) .tap-hint{--b1:#7a1010;--b2:#9e1a1a;--bb:#c45a5a;--k1:#7a1010;--k2:#9e1a1a;--kb:#c45a5a}
-.lesson-footer{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-top:5px solid #dfe5e1;background:#f4f6f5;font:600 11px/1.55 ${SYS};color:#526059}
+.lesson-footer{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-top:5px solid #dfe5e1;background:#c5a059;font:600 11px/1.55 ${SYS};color:#fff}
 .lesson-footer>span{white-space:nowrap;overflow:hidden;min-width:0;max-width:100%}
 .cfl-probe{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none}
+.lesson-body{--bp:10px}
+.lesson-body .section-heading,.lesson-body .cfl-quiz-heading{margin-left:calc(-1 * var(--bp));margin-right:calc(-1 * var(--bp))}
 @media (max-width:540px){
 .lesson-header{margin:9px 6px 0;padding:20px 14px 15px}
 .cfl-box{font-size:18px}
 .tap-hint{min-height:54px}
-.lesson-body{padding:3px 6px 6px}
+.lesson-body{padding:3px 6px 6px;--bp:6px}
 .section-heading{height:44px;padding:0;margin-bottom:9px;font-size:var(--title-px)}
 .diagram-card{margin-bottom:3px}
 .step-card{margin:6px 0}
