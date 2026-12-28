@@ -86,8 +86,8 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 #cfl-diagram-heading,.cfl-quiz-heading{box-shadow:inset 0 2px #c5a059,inset 0 -2px #c5a059}
 .quiz-box{position:relative;padding:18.5px!important}
 .lesson-header::after,.step-card::after,.quiz-box::after{content:"";position:absolute;inset:3px;border:1.5px solid rgba(255,250,240,.6);border-radius:8px;pointer-events:none}
-.diagram-card::after{content:"";position:absolute;inset:2.2% 3px;border:1.5px solid rgba(255,250,240,.6);border-radius:8px;pointer-events:none;z-index:3}
-.diagram-card>.cfl-qcard{display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at center,#0b281a 55%,#061610 100%)}
+.cfl-qcard::after{content:"";position:absolute;inset:2.2% 3px;border:1.5px solid rgba(255,250,240,.6);border-radius:8px;pointer-events:none;z-index:3}
+.diagram-card>.cfl-qcard{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at center,#0b281a 55%,#061610 100%)}
 .cfl-qtext{width:84%;text-align:center;text-transform:uppercase;font-family:Gelasio,Georgia,"Times New Roman",serif;font-weight:700;line-height:1.16;color:#fffaf0;text-wrap:balance;text-shadow:.06em .06em 0 #c5a059}
 .quiz-box .quiz-btn{height:calc(var(--ans-h) - 2px)}
 .quiz-btn[data-l]{position:relative;overflow:hidden;text-align:center;padding-left:16px;padding-right:16px}
