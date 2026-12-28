@@ -420,15 +420,15 @@ function lwBar() {
 function tighten() {
   var was = R.classList.contains("cfl-tight"); R.classList.remove("cfl-tight");
   var avail = vh() - lwBar(), need = 0, card = [].filter.call(R.querySelectorAll(".step-card"), function (c) { return c.offsetParent; })[0], dg = R.querySelector(".diagram-card");
-  if (S.i === 0 && !S.playing) { if (dg && dg.offsetParent) need = dg.getBoundingClientRect().bottom - R.getBoundingClientRect().top; }
+  if (S.i === 0) { if (dg && dg.offsetParent) need = dg.getBoundingClientRect().bottom - R.getBoundingClientRect().top; }
   else if (card && dg) { var om = function (e) { var cs = getComputedStyle(e); return e.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); };
     need = om(heading) + om(dg) + om(card) - parseFloat(getComputedStyle(card).marginBottom); }
   var tight = need > avail + 1, tx = 0;
   if (tight) { R.classList.add("cfl-tight"); R.style.setProperty("--tx", "0px");
-    if (!(S.i === 0 && !S.playing) && card && dg) { var om2 = function (e) { var cs = getComputedStyle(e); return e.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); };
+    if (!(S.i === 0) && card && dg) { var om2 = function (e) { var cs = getComputedStyle(e); return e.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); };
       var need2 = om2(heading) + om2(dg) + om2(card) - parseFloat(getComputedStyle(card).marginBottom);
       tx = Math.max(0, Math.min(18, Math.floor(avail - need2 - 4))); }
-    else if (S.i === 0 && !S.playing && dg && dg.offsetParent) tx = Math.max(0, Math.min(18, Math.floor(avail - (dg.getBoundingClientRect().bottom - R.getBoundingClientRect().top) - 4))); }
+    else if (S.i === 0 && dg && dg.offsetParent) tx = Math.max(0, Math.min(18, Math.floor(avail - (dg.getBoundingClientRect().bottom - R.getBoundingClientRect().top) - 4))); }
   R.style.setProperty("--tx", tx + "px");
   if (tight !== was) relayout();
 }
