@@ -82,8 +82,8 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 /* ---------- Pinstripe look (matches the Knowledge Check) ---------- */
 .lesson-body{padding-left:0!important;padding-right:0!important}
 .lesson-header{position:relative;margin-left:0!important;margin-right:0!important;margin-top:4px!important}
-.breadcrumb,#cfl-diagram-heading,.cfl-quiz-heading{border-radius:12px}
-.breadcrumb::after,#cfl-diagram-heading::after,.cfl-quiz-heading::after{content:"";position:absolute;inset:0;border:2px solid #c5a059;border-radius:12px;pointer-events:none}
+.breadcrumb,#cfl-diagram-heading,.cfl-quiz-heading{border-radius:6px}
+.breadcrumb::after,#cfl-diagram-heading::after,.cfl-quiz-heading::after{content:"";position:absolute;inset:0;border:2px solid #c5a059;border-radius:6px;pointer-events:none}
 .breadcrumb::before,#cfl-diagram-heading::before,.cfl-quiz-heading::before{content:"";position:absolute;inset:0;background:#fff;z-index:-1}
 /* even spacing: the same gap between every bar, picture and card */
 .lesson-header{margin-top:8px!important;margin-bottom:5px!important}
