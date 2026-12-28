@@ -78,7 +78,26 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .cfl-quiz-heading{margin:6px 0 9px}
 .quiz-box{margin-bottom:6px}
 .lesson-footer{flex-direction:column;gap:4px;text-align:center;font-size:12px}
-}`.replace(/(^|[{}])([^{}@]+)\{/g, function (m, a, sel) {
+}
+/* ---------- Pinstripe look (matches the Knowledge Check) ---------- */
+.lesson-body{padding-left:0!important;padding-right:0!important}
+.lesson-header{position:relative;margin-left:0!important;margin-right:0!important;margin-top:4px!important}
+.breadcrumb{box-shadow:inset 0 2px #c5a059,inset 0 -1px #c5a059,0 1px #c5a059}
+#cfl-diagram-heading,.cfl-quiz-heading{box-shadow:inset 0 2px #c5a059,inset 0 -2px #c5a059}
+.quiz-box{position:relative;padding:18.5px!important}
+.lesson-header::after,.step-card::after,.quiz-box::after{content:"";position:absolute;inset:3px;border:1.5px solid rgba(255,250,240,.6);border-radius:8px;pointer-events:none}
+.diagram-card::after{content:"";position:absolute;inset:2.2% 3px;border:1.5px solid rgba(255,250,240,.6);border-radius:8px;pointer-events:none;z-index:3}
+.diagram-card>.cfl-qcard{display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at center,#0b281a 55%,#061610 100%)}
+.cfl-qtext{width:84%;text-align:center;text-transform:uppercase;font-family:Gelasio,Georgia,"Times New Roman",serif;font-weight:700;line-height:1.16;color:#fffaf0;text-wrap:balance;text-shadow:.06em .06em 0 #c5a059}
+.quiz-box .quiz-btn{height:calc(var(--ans-h) - 2px)}
+.quiz-btn[data-l]{position:relative;overflow:hidden;text-align:center;padding-left:16px;padding-right:16px}
+.quiz-btn[data-l]::before{content:attr(data-l);position:absolute;right:6px;top:50%;transform:translateY(-50%);margin-top:calc(var(--ans-h) * 0.085);font:700 calc(var(--ans-h) * 1.42)/1 Gelasio,Georgia,serif;color:#000;pointer-events:none;z-index:0}
+.quiz-btn[data-l] .cfl-paragraph-inner{position:relative;z-index:2}
+.cfl-done .quiz-btn:not(.cfl-chosen):not(.cfl-right)[data-l]::before{z-index:1;text-shadow:1px 0 0 #333230,-1px 0 0 #333230,0 1px 0 #333230,0 -1px 0 #333230,.7px .7px 0 #333230,-.7px .7px 0 #333230,.7px -.7px 0 #333230,-.7px -.7px 0 #333230}
+.cfl-done .quiz-btn:not(.cfl-chosen):not(.cfl-right)[data-l]::after{content:"";position:absolute;inset:0;border:1px solid #333230;border-radius:inherit;z-index:0;pointer-events:none}
+.cfl-correct:not(.cfl-wait) .quiz-btn.cfl-chosen[data-l]::before{color:#06331a}
+.cfl-incorrect:not(.cfl-wait) .quiz-btn.cfl-chosen[data-l]::before{color:#4a0606}
+`.replace(/(^|[{}])([^{}@]+)\{/g, function (m, a, sel) {
   return a + sel.split(",").map(function (x) { x = x.trim(); return x.indexOf("#R") === 0 ? x.replace("#R", "#cfl-lesson-root") : P + x; }).join(",") + "{";
 });
 
@@ -123,7 +142,7 @@ var answers = [], right = Q ? String(Q.correct || "A").trim().toUpperCase().char
 if (Q) Q.answers.forEach(function (text, k) {
   var b = document.createElement("button");
   b.type = "button"; b.className = "quiz-btn cfl-box"; b.innerHTML = '<span class="cfl-paragraph-inner"></span>';
-  inner(b).textContent = String.fromCharCode(65 + k) + ". " + text;
+  inner(b).textContent = text; b.setAttribute("data-l", String.fromCharCode(65 + k));
   b.addEventListener("click", function () { answer(k); });
   $(".quiz-options").appendChild(b); answers.push(b);
 });
@@ -258,6 +277,13 @@ function showLoop(u) {
 }
 function media(i) {
   var c = i >= 1 && i <= n ? cards[i - 1] : null, url = i === 0 ? C.introImage : c ? c.image : Q && Q.image;
+  var qc = stage.querySelector(".cfl-qcard");
+  if (Q && Q.question && i === n + 1) {   /* quiz: the question is drawn as a game-show card, no picture needed */
+    var ov = stage.querySelector("video,iframe"); if (ov) ov.remove(); img.hidden = true; videoEnd = null;
+    if (!qc) { qc = document.createElement("div"); qc.className = "cfl-qcard"; qc.innerHTML = '<div class="cfl-qtext"></div>'; stage.appendChild(qc); }
+    qc.firstChild.textContent = Q.question; qc.hidden = false; fitQ(); return;
+  }
+  if (qc) qc.hidden = true;
   var old = stage.querySelector("video,iframe");
   if (S.playing) return showVideo(C.video, videoDone);
   if (i === 0 && big && C.video) return showVideo(C.video, null, true);   /* Summary: show the video's first frame until Play */
@@ -272,6 +298,15 @@ function media(i) {
   pre.want = media.want = url; pre.src = url;
   if (pre.complete && pre.naturalWidth) img.src = url;
 }
+/* question card text: full size unless too long, then shrink just enough to keep the space above and below */
+function fitQ() {
+  var qc = stage.querySelector(".cfl-qcard"); if (!qc || qc.hidden) return;
+  var t = qc.firstChild, w = qc.clientWidth, h = qc.clientHeight; if (!w) return;
+  var size = w * 0.061; t.style.fontSize = size + "px";
+  while (size > 8 && (t.scrollHeight > h * 0.64 || t.scrollWidth > w * 0.86)) { size -= 0.5; t.style.fontSize = size + "px"; }
+}
+window.addEventListener("resize", function () { setTimeout(fitQ, 60); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitQ);
 function render() {
   var i = S.i, isCard = i >= 1 && i <= n, isQuiz = Q && i === n + 1, c = isCard ? cards[i - 1] : null;
   R.classList.toggle("cfl-opening", i === 0);
