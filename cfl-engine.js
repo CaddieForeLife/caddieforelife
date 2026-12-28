@@ -85,7 +85,7 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .breadcrumb,#cfl-diagram-heading,.cfl-quiz-heading{border-radius:6px}
 .breadcrumb::after,#cfl-diagram-heading::after,.cfl-quiz-heading::after{content:"";position:absolute;inset:0;border:2px solid #c5a059;border-radius:6px;pointer-events:none}
 #R.cfl-summary #cfl-diagram-heading::after{border-color:#0b281a}
-.breadcrumb::before,#cfl-diagram-heading::before,.cfl-quiz-heading::before{content:"";position:absolute;inset:0;background:#fff;z-index:-1}
+.breadcrumb::before,#cfl-diagram-heading::before,.cfl-quiz-heading::before{content:"";position:absolute;inset:0;background:#fff;z-index:-1;border-radius:6px}
 /* even spacing: the same gap between every bar, picture and card */
 .lesson-header{margin-top:8px!important;margin-bottom:5px!important}
 #cfl-diagram-heading{margin-top:0!important;margin-bottom:8px!important}
