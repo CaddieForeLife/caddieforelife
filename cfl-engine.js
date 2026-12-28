@@ -84,6 +84,7 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .lesson-header{position:relative;margin-left:0!important;margin-right:0!important;margin-top:4px!important}
 .breadcrumb,#cfl-diagram-heading,.cfl-quiz-heading{border-radius:6px}
 .breadcrumb::after,#cfl-diagram-heading::after,.cfl-quiz-heading::after{content:"";position:absolute;inset:0;border:2px solid #c5a059;border-radius:6px;pointer-events:none}
+#R.cfl-summary #cfl-diagram-heading::after{border-color:#0b281a}
 .breadcrumb::before,#cfl-diagram-heading::before,.cfl-quiz-heading::before{content:"";position:absolute;inset:0;background:#fff;z-index:-1}
 /* even spacing: the same gap between every bar, picture and card */
 .lesson-header{margin-top:8px!important;margin-bottom:5px!important}
@@ -344,6 +345,7 @@ function render() {
 }
 /* Summary cards: the subtitle word is as large as fits its space */
 var big = String(C.type || "").toLowerCase() === "summary";
+if (big) R.classList.add("cfl-summary");
 /* Summary lessons with no video of their own play the shared placeholder video from GitHub. */
 if (big && !C.video) C.video = "https://cdn.jsdelivr.net/gh/CaddieForeLife/caddieforelife@main/summary-video.mp4";
 if (C.video) C.video = fresh(C.video);
@@ -514,7 +516,7 @@ function setBlack() { S.black = true; header.classList.add("cfl-black"); begin.t
 function start() {
   if (C.video) {   /* Begin plays the video where it is; the page scrolls to the cards after it ends */
     S.started = true; S.playing = true; render();
-    if (stage.getBoundingClientRect().bottom > vh()) requestAnimationFrame(function () { glide(stage, "bottom", 600, EASE.inOut); });
+    if (stage.getBoundingClientRect().bottom > vh() + 60) requestAnimationFrame(function () { glide(stage, "bottom", 600, EASE.inOut); });
     return;
   }
   S.i = 1; S.started = true; render();
