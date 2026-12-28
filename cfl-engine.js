@@ -82,8 +82,16 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 /* ---------- Pinstripe look (matches the Knowledge Check) ---------- */
 .lesson-body{padding-left:0!important;padding-right:0!important}
 .lesson-header{position:relative;margin-left:0!important;margin-right:0!important;margin-top:4px!important}
-.breadcrumb{box-shadow:inset 0 2px #c5a059,inset 0 -1px #c5a059,0 1px #c5a059}
-#cfl-diagram-heading,.cfl-quiz-heading{box-shadow:inset 0 2px #c5a059,inset 0 -2px #c5a059}
+.breadcrumb,#cfl-diagram-heading,.cfl-quiz-heading{border-radius:12px}
+.breadcrumb::after,#cfl-diagram-heading::after,.cfl-quiz-heading::after{content:"";position:absolute;inset:0;border:2px solid #c5a059;border-radius:12px;pointer-events:none}
+.breadcrumb::before,#cfl-diagram-heading::before,.cfl-quiz-heading::before{content:"";position:absolute;inset:0;background:#fff;z-index:-1}
+/* even spacing: the same gap between every bar, picture and card */
+.lesson-header{margin-top:8px!important;margin-bottom:5px!important}
+#cfl-diagram-heading{margin-top:0!important;margin-bottom:8px!important}
+.diagram-card{margin-top:0!important;margin-bottom:8px!important}
+.step-card{margin-top:0!important;margin-bottom:8px!important}
+.cfl-quiz-heading{margin-top:0!important;margin-bottom:8px!important}
+.quiz-box{margin-top:0!important;margin-bottom:8px!important}
 .quiz-box{position:relative;padding:18.5px!important}
 .lesson-header::after,.step-card::after,.quiz-box::after{content:"";position:absolute;inset:3px;border:1.5px solid rgba(255,250,240,.6);border-radius:8px;pointer-events:none}
 .cfl-qcard::after{content:"";position:absolute;inset:2.2% 3px;border:1.5px solid rgba(255,250,240,.6);border-radius:8px;pointer-events:none;z-index:3}
