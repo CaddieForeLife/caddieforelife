@@ -57,6 +57,7 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .quiz-btn{--lines:4;height:var(--ans-h);padding:10px 14px 10px 16px;text-align:left;align-items:flex-start}
 .quiz-btn .cfl-paragraph-inner{margin:auto 0}
 .quiz-feedback{--lines:6;height:var(--fb-h);margin-top:10px;padding:12px 14px 12px 16px}
+.quiz-feedback.cfl-short{height:auto;padding:12px 14px;display:flex;align-items:center;justify-content:center;text-align:center}
 .cfl-done .quiz-btn{order:0}.cfl-done .quiz-btn.cfl-chosen{order:9}
 .cfl-done .quiz-btn:not(.cfl-chosen):not(.cfl-right){background:#000;color:#959b98;border-color:transparent;box-shadow:none}
 .cfl-correct:not(.cfl-wait) .cfl-chosen,.cfl-correct:not(.cfl-wait) .quiz-feedback,.cfl-correct:not(.cfl-wait) .tap-hint{--b1:#163b29;--b2:#245c40;--bb:#4e6959;--k1:#163b29;--k2:#245c40;--kb:#4e6959}
@@ -84,7 +85,6 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .lesson-header{position:relative;margin-left:0!important;margin-right:0!important;margin-top:4px!important}
 .breadcrumb,#cfl-diagram-heading,.cfl-quiz-heading{border-radius:6px}
 .breadcrumb::after,#cfl-diagram-heading::after,.cfl-quiz-heading::after{content:"";position:absolute;inset:0;border:2px solid #c5a059;border-radius:6px;pointer-events:none}
-#R.cfl-summary #cfl-diagram-heading::after{border-color:#0b281a}
 .breadcrumb::before,#cfl-diagram-heading::before,.cfl-quiz-heading::before{content:"";position:absolute;inset:0;background:#fff;z-index:-1;border-radius:6px}
 /* even spacing: the same gap between every bar, picture and card */
 .lesson-header{margin-top:8px!important;margin-bottom:5px!important}
@@ -340,6 +340,7 @@ function render() {
   answers.forEach(function (b, k) { b.disabled = !!S.result; b.classList.toggle("cfl-chosen", k === S.chosen); b.classList.toggle("cfl-right", S.result === "correct" && k === right); });
   feedback.hidden = !S.result;
   inner(feedback).innerHTML = S.result ? (S.result === "correct" ? Q.right : Q.wrong) : "";
+  feedback.classList.toggle("cfl-short", !!S.result && inner(feedback).textContent.trim().length <= 20);   /* just "Correct" / "Not Quite": a one-line box, like the exam */
   media(i);
   layout(); sticky(); fitBig();
 }
