@@ -106,6 +106,36 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .cfl-done .quiz-btn:not(.cfl-chosen):not(.cfl-right)[data-l]::after{content:"";position:absolute;inset:0;border:1px solid #333230;border-radius:inherit;z-index:0;pointer-events:none}
 .cfl-correct:not(.cfl-wait) .quiz-btn.cfl-chosen[data-l]::before{color:#06331a}
 .cfl-incorrect:not(.cfl-wait) .quiz-btn.cfl-chosen[data-l]::before{color:#4a0606}
+#R .diagram-card{position:relative}
+#R .lesson-body{padding-left:0!important;padding-right:0!important}
+#R #cfl-diagram-heading,#R .cfl-quiz-heading{box-shadow:inset 0 2px #c5a059,inset 0 -2px #c5a059}
+#R .quiz-box,#R .quiz-box.quiz-box{padding:16px!important}
+#R .quiz-box .quiz-btn{height:calc(var(--ans-h) - 2px)}
+#R .quiz-box{position:relative}
+#R .lesson-header{position:relative;margin-left:0!important;margin-right:0!important}
+#R .lesson-header::after,#R .step-card::after,#R .quiz-box::after{content:"";position:absolute;inset:3px;border:1.5px solid rgba(255,250,240,.6);border-radius:8px;pointer-events:none}
+#R #cfl-diagram-heading#cfl-diagram-heading,#R .cfl-quiz-heading.cfl-quiz-heading{height:calc(var(--bar) + 2px)!important;flex:0 0 calc(var(--bar) + 2px)!important;padding-top:2px!important;box-sizing:border-box;margin-top:-2px!important;top:-2px!important}
+#R,#R *{overflow-anchor:none}
+#R .cfl-quiz-heading{z-index:6}
+#R .quiz-options>.action-frame{order:11;margin:0}
+#R .breadcrumb::before,#R #cfl-diagram-heading::before,#R .cfl-quiz-heading::before{border-radius:6px}
+#R .breadcrumb,#R .breadcrumb::before,#R .breadcrumb::after,#R #cfl-diagram-heading,#R #cfl-diagram-heading::before,#R #cfl-diagram-heading::after,#R .cfl-quiz-heading,#R .cfl-quiz-heading::before,#R .cfl-quiz-heading::after{border-radius:0!important}
+#R .quiz-box .action-frame{column-gap:12px!important}
+#R #cfl-lesson-header .lesson-title{margin-top:-12px!important}
+#R .cfl-quiz-heading.cfl-quiz-heading.cfl-quiz-heading{margin-top:0!important}
+#R .quiz-box .quiz-options{gap:14px!important}
+#R .step-card.cfl-no-title{padding:0 16px 16px!important}
+#R .step-card.cfl-no-title .step-desc{margin-top:16px!important;height:calc(var(--top-h) + var(--desc-h) - 18px)!important}
+#R #cfl-lesson-header{padding-bottom:16px!important}
+#R #cfl-lesson-header .objective-box{margin-left:6px!important;margin-right:6px!important;height:calc(var(--obj-h) - 1px)!important}
+
+#R .quiz-box.cfl-wait .quiz-btn.cfl-chosen{--b1:#fff;--b2:#fff;--bb:#c9c9c9;background:#fff!important;border:2px solid #c9c9c9!important;box-shadow:none!important;color:#000!important;text-shadow:none!important}
+#R .quiz-box.cfl-wait .quiz-btn.cfl-chosen *{color:#000!important;text-shadow:none!important}
+#R .quiz-box.cfl-wait .quiz-btn.cfl-chosen[data-l]::before{color:#c9c9c9!important;text-shadow:none!important;z-index:1}
+#R .quiz-box.cfl-wait .quiz-btn.cfl-chosen::after{display:none!important}
+#R .quiz-box.cfl-wait .quiz-btn:not(.cfl-chosen){background:#000!important;color:#959b98!important;border-color:transparent!important;box-shadow:none!important}
+#R .quiz-box.cfl-wait .quiz-btn:not(.cfl-chosen)[data-l]::before{color:#000!important;text-shadow:1px 0px 0 #333230,-1px 0px 0 #333230,0px 1px 0 #333230,0px -1px 0 #333230,0.7px 0.7px 0 #333230,-0.7px 0.7px 0 #333230,0.7px -0.7px 0 #333230,-0.7px -0.7px 0 #333230!important;z-index:1}
+#R .quiz-box.cfl-wait .quiz-btn:not(.cfl-chosen)[data-l]::after{content:"";position:absolute;inset:0;border:1px solid #333230;border-radius:inherit;z-index:0;pointer-events:none}
 `.replace(/(^|[{}])([^{}@]+)\{/g, function (m, a, sel) {
   return a + sel.split(",").map(function (x) { x = x.trim(); return x.indexOf("#R") === 0 ? x.replace("#R", "#cfl-lesson-root") : P + x; }).join(",") + "{";
 });
@@ -155,6 +185,21 @@ if (Q) Q.answers.forEach(function (text, k) {
   b.addEventListener("click", function () { answer(k); });
   $(".quiz-options").appendChild(b); answers.push(b);
 });
+
+/* ---------- Question pool: each lesson can carry more questions (quizPool). One is picked at random,
+   with its answers mixed, and a new one comes up each time the lesson starts over after an answer. ---------- */
+var QS = Q ? [Q].concat(C.quizPool || []) : [], qOrder = [], qAt = -1;
+function mix(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function nextQ() {
+  if (QS.length < 2) return;
+  if (!qOrder.length) { qOrder = mix(QS.map(function (q, k) { return k; })); if (qOrder[0] === qAt) qOrder.push(qOrder.shift()); }
+  qAt = qOrder.shift(); var q = QS[qAt];
+  var c0 = String(q.correct || "A").trim().toUpperCase().charCodeAt(0) - 65, perm = mix([0, 1, 2, 3]);
+  Q = { question: q.question, image: q.image, right: q.right || QS[0].right, wrong: q.wrong || QS[0].wrong, answers: perm.map(function (k) { return q.answers[k]; }) };
+  right = perm.indexOf(c0);
+  answers.forEach(function (b, k) { inner(b).textContent = Q.answers[k]; });
+}
+nextQ();
 
 /* ---------- Quiz sounds: the ball drops for a right answer, the crowd reacts to a wrong one ---------- */
 /* Phones only allow sound that a tap starts. The tap on an answer starts its sound,
@@ -312,7 +357,7 @@ function fitQ() {
   var qc = stage.querySelector(".cfl-qcard"); if (!qc || qc.hidden) return;
   var t = qc.firstChild, w = qc.clientWidth, h = qc.clientHeight; if (!w) return;
   var size = w * 0.061; t.style.fontSize = size + "px";
-  while (size > 8 && (t.scrollHeight > h * 0.64 || t.scrollWidth > w * 0.86)) { size -= 0.5; t.style.fontSize = size + "px"; }
+  while (size > 8 && (t.scrollHeight > h * 0.72 || t.scrollWidth > w * 0.86)) { size -= 0.5; t.style.fontSize = size + "px"; }
 }
 window.addEventListener("resize", function () { setTimeout(fitQ, 60); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitQ);
@@ -332,7 +377,8 @@ function render() {
   if (isQuiz && frame.parentNode !== quiz) quiz.appendChild(frame);
   var lastSummary = !Q && isCard && i === total;   /* last card of a lesson with no quiz (Introduction, Summary): one Complete button, no Back */
   frame.classList.toggle("cfl-solo", !!isQuiz || lastSummary);
-  count.textContent = i + " of " + total;
+  count.textContent = isQuiz ? "" : i + " of " + n;   /* quiz is not counted as a page */
+  count.style.visibility = isQuiz ? "hidden" : "";
   back.hidden = (isQuiz && !!S.result) || lastSummary;
   next.hidden = isQuiz && !S.result;
   next.textContent = isQuiz ? (S.result === "correct" ? B.complete || "Complete" : B.tryAgain || "Try Again") : i < total ? B.next || "Next" : B.complete || "Complete";
@@ -500,6 +546,7 @@ function slide(go, dir) {
 function reset(drop) {
   var g = drop && !reduced() && R.animate ? ghost(card, true) : null, top0 = R.getBoundingClientRect().top;
   clearTimeout(blackTimer); clearTimeout(revealTimer);
+  if (S.result) nextQ();   /* answered: the next try gets a new question */
   S = { i: 0, started: false, black: false, result: "", chosen: -1, wait: false, playing: false };
   render();
   glide(wrapper, "top", 0); setTimeout(function () { if (S.i === 0) glide(wrapper, "top", 0); }, 150);
