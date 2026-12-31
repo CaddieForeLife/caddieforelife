@@ -28,6 +28,9 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .objective-box{--lines:4;height:var(--obj-h);padding:14px 16px 14px 18px}
 .tap-hint{display:flex;align-items:center;justify-content:safe center;min-height:52px;padding:12px 10px;white-space:nowrap;overflow:hidden;font:700 20px/1.25 -apple-system,BlinkMacSystemFont,Roboto,sans-serif;letter-spacing:.03em;color:#fff;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.45);background:linear-gradient(135deg,var(--k1) 0%,var(--k2) 100%);border:1px solid var(--kb);border-radius:8px;box-shadow:inset 0 2px 1px rgba(255,255,255,.16),inset 0 -3px 1px rgba(0,0,0,.25),inset 1px 0 1px rgba(255,255,255,.05),inset -1px 0 1px rgba(0,0,0,.12)}
 .cfl-intro-begin{align-self:center;width:75%;margin-top:15px}
+.cfl-intro-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:15px 6px 0}
+.cfl-intro-pair>.tap-hint{width:100%;margin-top:0!important}
+#R.cfl-tight .cfl-intro-pair{margin-top:calc(8px + var(--tx,0px) / 2)}
 .lesson-header,.cfl-green{background:#0b1f15;--b1:#163b29;--b2:#245c40;--bb:#4e6959;--k1:#193c2e;--k2:#2b5542;--kb:#536f5e}
 .cfl-blue{background:#0a1a33;--b1:#12325c;--b2:#1d4a80;--bb:#4f6f99;--k1:#142f55;--k2:#21467a;--kb:#50709a}
 .cfl-red{background:#4a0808;--b1:#7a1010;--b2:#9e1a1a;--bb:#c45a5a;--k1:#7a1010;--k2:#9e1a1a;--kb:#c45a5a}
@@ -107,6 +110,9 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .cfl-correct:not(.cfl-wait) .quiz-btn.cfl-chosen[data-l]::before{color:#06331a}
 .cfl-incorrect:not(.cfl-wait) .quiz-btn.cfl-chosen[data-l]::before{color:#4a0606}
 #R .diagram-card{position:relative}
+#R .diagram-card.cfl-framed{padding:4.5px;background:#0b1f15}
+#R .diagram-card.cfl-framed>*{border-radius:6.5px}
+#R .diagram-card.cfl-framed::after{content:"";position:absolute;inset:3px;width:auto;aspect-ratio:auto;background:none;border:1.5px solid rgba(255,250,240,.6);border-radius:8px;pointer-events:none}
 #R .lesson-body{padding-left:0!important;padding-right:0!important}
 #R #cfl-diagram-heading,#R .cfl-quiz-heading{box-shadow:inset 0 2px #c5a059,inset 0 -2px #c5a059}
 #R .quiz-box,#R .quiz-box.quiz-box{padding:16px!important}
@@ -145,7 +151,7 @@ R.insertAdjacentHTML("beforeend", "<style>" + CSS + "</style>" +
 '<div class="lesson-wrapper" id="cfl-lesson-wrapper">' +
  '<div class="breadcrumb" role="heading" aria-level="2"><span class="cfl-course-name-lines"><span></span><span></span></span></div>' +
  '<div class="lesson-header" id="cfl-lesson-header"><div class="lesson-title" role="heading" aria-level="1"></div>' +
-  '<div class="objective-box cfl-box"><span class="cfl-paragraph-inner"></span></div><button type="button" class="tap-hint cfl-intro-begin"></button></div>' +
+  '<div class="objective-box cfl-box"><span class="cfl-paragraph-inner"></span></div><button type="button" class="tap-hint cfl-intro-quiz" hidden></button><button type="button" class="tap-hint cfl-intro-begin"></button></div>' +
  '<div class="lesson-body" id="cfl-lesson-body"><div class="cfl-top-anchor"></div>' +
   '<div class="section-heading" id="cfl-diagram-heading" role="heading" aria-level="2"><span></span></div>' +
   '<div class="diagram-card"><img class="diagram-img" id="cfl-stage-image" alt=""></div>' +
@@ -158,12 +164,19 @@ R.insertAdjacentHTML("beforeend", "<style>" + CSS + "</style>" +
  '</div><div class="lesson-footer"><span></span><span></span></div></div>');
 
 function $(s) { return R.querySelector(s); }
-var wrapper = $(".lesson-wrapper"), banner = $(".breadcrumb"), header = $(".lesson-header"), begin = $(".cfl-intro-begin");
+var wrapper = $(".lesson-wrapper"), banner = $(".breadcrumb"), header = $(".lesson-header"), begin = $(".cfl-intro-begin"), quizBtn = $(".cfl-intro-quiz");
 var body = $(".lesson-body"), anchor = $(".cfl-top-anchor"), heading = $("#cfl-diagram-heading"), stage = $(".diagram-card"), img = $("#cfl-stage-image");
 var card = $("#cfl-card"), frame = $("#cfl-action-frame"), count = $(".lesson-progress"), back = $(".nav-back"), next = $("#cfl-tap-hint");
 var qhead = $("#cfl-quiz-heading"), quiz = $("#cfl-quiz-box"), feedback = $(".quiz-feedback"), footer = $(".lesson-footer");
 function inner(el) { return el.querySelector(".cfl-paragraph-inner"); }
 
+/* ---------- Two buttons in the main header. Lessons with a quiz: Quiz on the left, Begin on the right. ---------- */
+function pairUp(label) {
+  var pair = document.createElement("div"); pair.className = "cfl-intro-pair";
+  begin.parentNode.insertBefore(pair, begin); pair.appendChild(quizBtn); pair.appendChild(begin);
+  quizBtn.textContent = label; quizBtn.hidden = false; B.begin = "Begin";
+}
+if (Q) { pairUp(B.quiz || "Quiz"); quizBtn.addEventListener("click", function () { goQuiz(); }); }
 /* ---------- Fixed text ---------- */
 var bl = banner.querySelectorAll(".cfl-course-name-lines>span");
 bl[0].textContent = (C.banner || [])[0] || ""; bl[1].textContent = (C.banner || [])[1] || "";
@@ -332,6 +345,7 @@ function showLoop(u) {
 function media(i) {
   var c = i >= 1 && i <= n ? cards[i - 1] : null, url = i === 0 ? C.introImage : c ? c.image : Q && Q.image;
   var qc = stage.querySelector(".cfl-qcard");
+  stage.classList.toggle("cfl-framed", !(Q && Q.question && i === n + 1));
   if (Q && Q.question && i === n + 1) {   /* quiz: the question is drawn as a game-show card, no picture needed */
     var ov = stage.querySelector("video,iframe"); if (ov) ov.remove(); img.hidden = true; videoEnd = null;
     if (!qc) { qc = document.createElement("div"); qc.className = "cfl-qcard"; qc.innerHTML = '<div class="cfl-qtext"></div>'; stage.appendChild(qc); }
@@ -605,6 +619,14 @@ function showQuizEnd() {
   requestAnimationFrame(function () { requestAnimationFrame(function () {
     glide(quiz, "bottom", 1000, EASE.inOut, function () { var left = 1100 - (performance.now() - answeredAt); clearTimeout(revealTimer); revealTimer = setTimeout(reveal, Math.max(0, left)); });
   }); });
+}
+/* Quiz button: straight to the quiz at the end of the lesson. After an answer it brings up a new question. */
+function goQuiz() {
+  clearTimeout(blackTimer); clearTimeout(revealTimer);
+  if (S.result) nextQ();
+  S = { i: n + 1, started: true, black: true, result: "", chosen: -1, wait: false, playing: false };
+  render();
+  requestAnimationFrame(function () { requestAnimationFrame(function () { glide(anchor, "top", 400, EASE.smooth); }); });
 }
 begin.addEventListener("click", function () { if (S.playing || LOADING) return; if (S.i === 0 && !S.started) start(); else reset(false); });
 next.addEventListener("click", function () {
