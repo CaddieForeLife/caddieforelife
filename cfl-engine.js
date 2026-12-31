@@ -135,10 +135,13 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 #R #cfl-lesson-header{padding-bottom:16px!important}
 #R #cfl-lesson-header .objective-box{margin-left:6px!important;margin-right:6px!important;height:calc(var(--obj-h) - 1px)!important}
 
-#R .quiz-box.cfl-wait .quiz-btn.cfl-chosen{--b1:#fff;--b2:#fff;--bb:#c9c9c9;background:#fff!important;border:2px solid #c9c9c9!important;box-shadow:none!important;color:#000!important;text-shadow:none!important}
-#R .quiz-box.cfl-wait .quiz-btn.cfl-chosen *{color:#000!important;text-shadow:none!important}
-#R .quiz-box.cfl-wait .quiz-btn.cfl-chosen[data-l]::before{color:#c9c9c9!important;text-shadow:none!important;z-index:1}
-#R .quiz-box.cfl-wait .quiz-btn.cfl-chosen::after{display:none!important}
+#R .quiz-box .quiz-feedback.cfl-short{flex-direction:column}
+#R .quiz-box.cfl-wait .quiz-feedback,#R .quiz-box.cfl-wait .quiz-feedback *{visibility:hidden!important}
+#R .quiz-box .quiz-feedback>.action-frame{width:100%;margin:10px 0 0!important;padding:0!important}
+#R .quiz-box .quiz-feedback>.action-frame>.lesson-progress{display:none}
+#R .quiz-box .quiz-feedback>.action-frame>.tap-hint{width:100%}
+#R .quiz-box.cfl-correct:not(.cfl-wait) .quiz-feedback .tap-hint{--k1:#06331a;--k2:#0d4727;--kb:#3a6b50}
+#R .quiz-box.cfl-incorrect:not(.cfl-wait) .quiz-feedback .tap-hint{--k1:#4a0606;--k2:#6b0d0d;--kb:#8a3a3a}
 #R .quiz-box.cfl-wait .quiz-btn:not(.cfl-chosen){background:#000!important;color:#959b98!important;border-color:transparent!important;box-shadow:none!important}
 #R .quiz-box.cfl-wait .quiz-btn:not(.cfl-chosen)[data-l]::before{color:#000!important;text-shadow:1px 0px 0 #333230,-1px 0px 0 #333230,0px 1px 0 #333230,0px -1px 0 #333230,0.7px 0.7px 0 #333230,-0.7px 0.7px 0 #333230,0.7px -0.7px 0 #333230,-0.7px -0.7px 0 #333230!important;z-index:1}
 #R .quiz-box.cfl-wait .quiz-btn:not(.cfl-chosen)[data-l]::after{content:"";position:absolute;inset:0;border:1px solid #333230;border-radius:inherit;z-index:0;pointer-events:none}
@@ -388,7 +391,8 @@ function render() {
     inner(card.querySelector(".step-desc")).innerHTML = c.text || "";
     if (frame.parentNode !== card) card.appendChild(frame);
   }
-  if (isQuiz && frame.parentNode !== quiz) quiz.appendChild(frame);
+  var home = S.result ? feedback : quiz;   /* after an answer the button sits inside the Correct / Incorrect box, like the exam */
+  if (isQuiz && frame.parentNode !== home) home.appendChild(frame);
   var lastSummary = !Q && isCard && i === total;   /* last card of a lesson with no quiz (Introduction, Summary): one Complete button, no Back */
   frame.classList.toggle("cfl-solo", !!isQuiz || lastSummary);
   count.textContent = isQuiz ? "" : i + " of " + n;   /* quiz is not counted as a page */
@@ -400,8 +404,8 @@ function render() {
   answers.forEach(function (b, k) { b.disabled = !!S.result; b.classList.toggle("cfl-chosen", k === S.chosen); b.classList.toggle("cfl-right", S.result === "correct" && k === right); });
   qhead.textContent = "◀︎ " + (S.result ? B.selected || "Selected" : B.selectOne || "Select One") + " ▶︎";   /* Selected as soon as an answer is tapped */
   feedback.hidden = !S.result;
-  inner(feedback).innerHTML = S.result ? (S.result === "correct" ? "<strong>Correct</strong>" : "<strong>Not Quite</strong>") : "";
-  feedback.classList.toggle("cfl-short", !!S.result && inner(feedback).textContent.trim().length <= 20);   /* just "Correct" / "Not Quite": a one-line box, like the exam */
+  inner(feedback).innerHTML = S.result ? (S.result === "correct" ? "<strong>Correct</strong>" : "<strong>Incorrect</strong>") : "";
+  feedback.classList.toggle("cfl-short", !!S.result && inner(feedback).textContent.trim().length <= 20);   /* just "Correct" / "Incorrect": a one-line box, like the exam */
   media(i);
   layout(); sticky(); fitBig();
 }
