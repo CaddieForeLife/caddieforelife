@@ -53,7 +53,7 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .lesson-progress{grid-column:1/-1;font:600 14px/1.4 ${SYS};letter-spacing:.02em;color:#c5a059;text-align:center}
 .action-frame>.tap-hint{width:100%}
 .cfl-solo>.tap-hint{grid-column:1/-1;width:75%;justify-self:center;padding:12px 32px 12px 30px}
-#R.cfl-tight .lesson-header{padding-top:12px;padding-bottom:calc(9px + var(--tx,0px) / 2)}#R.cfl-tight .cfl-intro-begin{margin-top:calc(8px + var(--tx,0px) / 2)}#R.cfl-tight .section-heading{margin-bottom:4px}#R.cfl-tight .diagram-card{margin-bottom:1px}#R.cfl-tight .step-card{margin:3px 0;padding-bottom:calc(6px + var(--tx,0px) / 2)}#R.cfl-tight .step-top{padding:6px 0 2px}#R.cfl-tight .step-card:not(.cfl-no-title){padding-bottom:calc(10px + var(--tx,0px) * .75)}#R.cfl-tight .step-desc{height:calc(var(--desc-h) - 12px)}#R.cfl-tight .cfl-no-title .step-desc{margin-top:16px;height:calc(var(--top-h) + var(--desc-h) - 34px)}#R.cfl-tight .step-card.cfl-no-title{padding-bottom:calc(6px + var(--tx,0px))}#R.cfl-tight .action-frame{padding-top:10px}#R.cfl-tight .cfl-big .step-top{height:calc(var(--top-h) + var(--desc-h) - var(--obj-h) - var(--lh) - 28px);padding:0}#R.cfl-tight .cfl-big .step-desc{height:calc(var(--desc-h) - 42px)}#R.cfl-tight .step-card:not(.cfl-no-title) .action-frame{padding-top:calc(14px + var(--tx,0px) / 4)}
+#R.cfl-tight .lesson-header{padding-top:12px;padding-bottom:calc(9px + var(--tx,0px) / 2)}#R.cfl-tight .cfl-intro-begin{margin-top:calc(8px + var(--tx,0px) / 2)}#R.cfl-tight .section-heading{margin-bottom:4px}#R.cfl-tight .diagram-card{margin-bottom:1px}#R.cfl-tight .step-card{margin:3px 0;padding-bottom:calc(6px + var(--tx,0px) / 2)}#R.cfl-tight .step-card:not(.cfl-big):not(.cfl-no-title) .step-top{height:auto;padding:6px 0 2px}#R.cfl-tight .step-card:not(.cfl-no-title){padding-bottom:calc(10px + var(--tx,0px) * .75)}#R.cfl-tight .step-desc{height:calc(var(--desc-h) - 12px)}#R.cfl-tight .cfl-no-title .step-desc{margin-top:16px;height:calc(var(--top-h) + var(--desc-h) - 34px)}#R.cfl-tight .step-card.cfl-no-title{padding-bottom:calc(6px + var(--tx,0px))}#R.cfl-tight .step-card .action-frame{padding-top:10px}#R.cfl-tight .cfl-big .step-top{height:calc(var(--top-h) + var(--desc-h) - var(--obj-h) - var(--lh) - 28px);padding:0}#R.cfl-tight .cfl-big .step-desc{height:calc(var(--desc-h) - 42px)}#R.cfl-tight .step-card:not(.cfl-no-title) .action-frame{padding-top:calc(14px - var(--sub-d,0px) + var(--tx,0px) / 4)}#R.cfl-tight .step-card.cfl-big .action-frame{padding-top:calc(14px + var(--tx,0px) / 4)}
 .cfl-quiz-heading{z-index:26;margin:10px 0 20px;padding-left:calc(10px + .25em);letter-spacing:.25em}
 .quiz-box{margin-bottom:10px;padding:14px 16px;border:5px solid #c5a059;border-radius:10px;background:#000;color:#fff;box-shadow:0 6px 24px rgba(19,50,35,.08);--b1:#171b19;--b2:#303733;--bb:#59665e;--k1:#171b19;--k2:#303733;--kb:#59665e}
 .quiz-options{display:flex;flex-direction:column;gap:14px}
@@ -77,6 +77,8 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .diagram-card{margin-bottom:3px}
 .step-card{margin:6px 0}
 .step-title{font-size:var(--title-px)}
+.step-card:not(.cfl-big) .step-title{font-size:var(--sub-px,var(--title-px))}
+.step-card:not(.cfl-big):not(.cfl-no-title) .step-top{height:var(--top-h);padding:0}
 .action-frame{column-gap:10px}
 .cfl-solo>.tap-hint{font-size:21px;padding:12px 24px 12px 22px}
 .cfl-quiz-heading{margin:6px 0 9px}
@@ -98,7 +100,6 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .quiz-box{margin-top:0!important;margin-bottom:8px!important}
 .quiz-box{position:relative;padding:18.5px!important}
 .lesson-header::after,.step-card::after,.quiz-box::after{content:"";position:absolute;inset:3px;border:1.5px solid rgba(255,250,240,.6);border-radius:8px;pointer-events:none}
-.cfl-qcard::after{content:"";position:absolute;inset:2.2% 3px;border:1.5px solid rgba(255,250,240,.6);border-radius:8px;pointer-events:none;z-index:3}
 .diagram-card>.cfl-qcard{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at center,#0b281a 55%,#061610 100%)}
 .cfl-qtext{width:84%;text-align:center;text-transform:uppercase;font-family:Gelasio,Georgia,"Times New Roman",serif;font-weight:700;line-height:1.16;color:#fffaf0;text-wrap:balance;text-shadow:.06em .06em 0 #c5a059}
 .quiz-box .quiz-btn{height:calc(var(--ans-h) - 2px)}
@@ -353,7 +354,7 @@ function showLoop(u) {
 function media(i) {
   var c = i >= 1 && i <= n ? cards[i - 1] : null, url = i === 0 ? C.introImage : c ? c.image : Q && Q.image;
   var qc = stage.querySelector(".cfl-qcard");
-  stage.classList.toggle("cfl-framed", !(Q && Q.question && i === n + 1));
+  stage.classList.add("cfl-framed");   /* same frame on every screen, the quiz question too, so the 16:9 box never changes size */
   if (Q && Q.question && i === n + 1) {   /* quiz: the question is drawn as a game-show card, no picture needed */
     var ov = stage.querySelector("video,iframe"); if (ov) ov.remove(); img.hidden = true; videoEnd = null;
     if (!qc) { qc = document.createElement("div"); qc.className = "cfl-qcard"; qc.innerHTML = '<div class="cfl-qtext"></div>'; stage.appendChild(qc); }
@@ -447,11 +448,15 @@ probe.innerHTML = '<span class="step-title cfl-fit" style="display:inline-block;
 body.appendChild(probe);
 function vh() { return window.visualViewport ? visualViewport.height : innerHeight; }
 function setVar(k, v) { if (R.style.getPropertyValue(k) !== v) R.style.setProperty(k, v); }
+var SUB = 1.18;
 function layout() {
   var phone = (innerWidth || document.documentElement.clientWidth) <= 540, cs = getComputedStyle(body);
   var w = body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   if (w <= 0) return;
-  if (phone) setVar("--title-px", Math.min(26, (w - 42) * 0.0581).toFixed(2) + "px");
+  if (phone) {
+    var tp = Math.min(26, (w - 42) * 0.0581), sp = tp * SUB;   /* card headers: SUB times the lesson-name size */
+    setVar("--title-px", tp.toFixed(2) + "px"); setVar("--sub-px", sp.toFixed(2) + "px"); setVar("--sub-d", ((sp - tp) * 1.3).toFixed(2) + "px");
+  }
   var bar = phone ? 44 : heading.getBoundingClientRect().height;
   setVar("--bar", bar + "px");
   /* course banner: largest size where the reference lines fit, eased toward 11px */
@@ -489,8 +494,9 @@ function lwBar() {
   return 0;
 }
 function tighten() {
+  if (!quiz.hidden) return;   /* quiz screen: keep the spacing the cards had, so nothing shifts going into the quiz */
   var was = R.classList.contains("cfl-tight"); R.classList.remove("cfl-tight");
-  var avail = vh() - lwBar(), need = 0, card = [].filter.call(R.querySelectorAll(".step-card"), function (c) { return c.offsetParent; })[0], dg = R.querySelector(".diagram-card");
+  var avail = vh() - lwBar(), need = 0, card = [].filter.call(R.querySelectorAll(".step-card"), function (c) { return c.id === "cfl-card" && c.offsetParent; })[0], dg = R.querySelector(".diagram-card");
   if (S.i === 0) { if (dg && dg.offsetParent) need = dg.getBoundingClientRect().bottom - R.getBoundingClientRect().top; }
   else if (card && dg) { var om = function (e) { var cs = getComputedStyle(e); return e.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); };
     need = om(heading) + om(dg) + om(card) - parseFloat(getComputedStyle(card).marginBottom); }
