@@ -384,8 +384,9 @@ function render() {
   next.textContent = isQuiz ? (S.result === "correct" ? B.complete || "Complete" : B.tryAgain || "Try Again") : i < total ? B.next || "Next" : B.complete || "Complete";
   quiz.className = "quiz-box" + (S.result ? " cfl-done cfl-" + S.result : "") + (S.wait ? " cfl-wait" : "");
   answers.forEach(function (b, k) { b.disabled = !!S.result; b.classList.toggle("cfl-chosen", k === S.chosen); b.classList.toggle("cfl-right", S.result === "correct" && k === right); });
+  qhead.textContent = "◀︎ " + (S.result ? B.selected || "Selected" : B.selectOne || "Select One") + " ▶︎";   /* Selected as soon as an answer is tapped */
   feedback.hidden = !S.result;
-  inner(feedback).innerHTML = S.result ? (S.result === "correct" ? Q.right : Q.wrong) : "";
+  inner(feedback).innerHTML = S.result ? (S.result === "correct" ? "<strong>Correct</strong>" : "<strong>Not Quite</strong>") : "";
   feedback.classList.toggle("cfl-short", !!S.result && inner(feedback).textContent.trim().length <= 20);   /* just "Correct" / "Not Quite": a one-line box, like the exam */
   media(i);
   layout(); sticky(); fitBig();
