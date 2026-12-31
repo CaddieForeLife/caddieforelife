@@ -135,8 +135,8 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 #R #cfl-lesson-header{padding-bottom:16px!important}
 #R #cfl-lesson-header .objective-box{margin-left:6px!important;margin-right:6px!important;height:calc(var(--obj-h) - 1px)!important}
 
-#R .quiz-box .quiz-feedback.cfl-short{flex-direction:column}
-#R .quiz-box.cfl-wait .quiz-feedback,#R .quiz-box.cfl-wait .quiz-feedback *{visibility:hidden!important}
+#R .quiz-box .quiz-feedback.cfl-short{flex-direction:column;height:calc(var(--ans-h) - 2px);padding-top:0;padding-bottom:0}
+#R .quiz-box.cfl-wait .quiz-feedback{opacity:0;pointer-events:none}
 #R .quiz-box .quiz-feedback>.action-frame{width:100%;margin:10px 0 0!important;padding:0!important}
 #R .quiz-box .quiz-feedback>.action-frame>.lesson-progress{display:none}
 #R .quiz-box .quiz-feedback>.action-frame>.tap-hint{width:100%}
@@ -173,13 +173,18 @@ var card = $("#cfl-card"), frame = $("#cfl-action-frame"), count = $(".lesson-pr
 var qhead = $("#cfl-quiz-heading"), quiz = $("#cfl-quiz-box"), feedback = $(".quiz-feedback"), footer = $(".lesson-footer");
 function inner(el) { return el.querySelector(".cfl-paragraph-inner"); }
 
-/* ---------- Two buttons in the main header. Lessons with a quiz: Quiz on the left, Begin on the right. ---------- */
+/* ---------- Two buttons in the main header: Quiz (or Exam) on the left, Begin on the right. ---------- */
 function pairUp(label) {
   var pair = document.createElement("div"); pair.className = "cfl-intro-pair";
   begin.parentNode.insertBefore(pair, begin); pair.appendChild(quizBtn); pair.appendChild(begin);
   quizBtn.textContent = label; quizBtn.hidden = false; B.begin = "Begin";
 }
 if (Q) { pairUp(B.quiz || "Quiz"); quizBtn.addEventListener("click", function () { goQuiz(); }); }
+/* Introduction and summary lessons (no quiz): Exam on the left. It does nothing until the lesson has an "examLink". */
+else {
+  pairUp(B.exam || "Exam"); quizBtn.classList.add("cfl-intro-exam");
+  quizBtn.addEventListener("click", function () { var u = String(C.examLink || ""); if (/^https:\/\//i.test(u)) window.open(u, "_top"); });
+}
 /* ---------- Fixed text ---------- */
 var bl = banner.querySelectorAll(".cfl-course-name-lines>span");
 bl[0].textContent = (C.banner || [])[0] || ""; bl[1].textContent = (C.banner || [])[1] || "";
@@ -479,7 +484,7 @@ function lwBar() {
   var h = vh(), el = document.elementFromPoint(innerWidth / 2, h - 2);
   for (var e = el; e && e !== document.body; e = e.parentElement) {
     if (R.contains(e)) return 0;
-    if (getComputedStyle(e).position === "fixed") return Math.max(0, h - e.getBoundingClientRect().top);
+    if (getComputedStyle(e).position === "fixed") { var bh = h - e.getBoundingClientRect().top; return e.contains(R) || bh > 140 ? 0 : Math.max(0, bh); }
   }
   return 0;
 }
@@ -525,7 +530,7 @@ function glide(el, edge, ms, ease, done) {
   var jobs = list.map(function (s) {
     var vt = s === d ? (window.visualViewport && visualViewport.offsetTop) || 0 : s.getBoundingClientRect().top + s.clientTop;
     var r = el.getBoundingClientRect(), from = s.scrollTop;
-    var delta = edge === "top" ? r.top - vt : r.bottom - vt - (s === d ? vh() : s.clientHeight) + 16;
+    var delta = edge === "top" ? r.top - vt : r.bottom - vt - (s === d ? vh() - lwBar() : s.clientHeight) + 16;
     s.scrollTop = Math.max(0, Math.round(from + delta));
     return { s: s, from: from, to: s.scrollTop };
   });
@@ -618,10 +623,15 @@ function answer(k) {
   revealTimer = setTimeout(reveal, 1800);
   showQuizEnd();
 }
-function reveal() { clearTimeout(revealTimer); if (S.wait) { S.wait = false; quiz.classList.remove("cfl-wait"); playSound(S.result); } }
+function reveal() { clearTimeout(revealTimer); if (S.wait) { S.wait = false; quiz.classList.remove("cfl-wait"); playSound(S.result);
+  /* measure again now the box is showing: if the phone's bars moved and its bottom is cut off, finish the scroll (never after a touch) */
+  if (scrollTok === endTok) requestAnimationFrame(function () { if (scrollTok === endTok) glide(quiz, "bottom", 250, EASE.inOut); });
+} }
+var endTok = -1;
 function showQuizEnd() {
   requestAnimationFrame(function () { requestAnimationFrame(function () {
     glide(quiz, "bottom", 1000, EASE.inOut, function () { var left = 1100 - (performance.now() - answeredAt); clearTimeout(revealTimer); revealTimer = setTimeout(reveal, Math.max(0, left)); });
+    endTok = scrollTok;
   }); });
 }
 /* Quiz button: straight to the quiz at the end of the lesson. After an answer it brings up a new question. */
