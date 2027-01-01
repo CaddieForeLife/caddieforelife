@@ -28,6 +28,9 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .objective-box{--lines:4;height:var(--obj-h);padding:14px 16px 14px 18px}
 .tap-hint{display:flex;align-items:center;justify-content:safe center;min-height:52px;padding:12px 10px;white-space:nowrap;overflow:hidden;font:700 20px/1.25 -apple-system,BlinkMacSystemFont,Roboto,sans-serif;letter-spacing:.03em;color:#fff;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.45);background:linear-gradient(135deg,var(--k1) 0%,var(--k2) 100%);border:1px solid var(--kb);border-radius:8px;box-shadow:inset 0 2px 1px rgba(255,255,255,.16),inset 0 -3px 1px rgba(0,0,0,.25),inset 1px 0 1px rgba(255,255,255,.05),inset -1px 0 1px rgba(0,0,0,.12)}
 .cfl-intro-begin{align-self:center;width:75%;margin-top:15px}
+.cfl-intro-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:15px 6px 0}
+.cfl-intro-pair>.tap-hint{width:100%;margin-top:0!important}
+#R.cfl-tight .cfl-intro-pair{margin-top:calc(8px + var(--tx,0px) / 2)}
 .lesson-header,.cfl-green{background:#0b1f15;--b1:#163b29;--b2:#245c40;--bb:#4e6959;--k1:#193c2e;--k2:#2b5542;--kb:#536f5e}
 .cfl-blue{background:#0a1a33;--b1:#12325c;--b2:#1d4a80;--bb:#4f6f99;--k1:#142f55;--k2:#21467a;--kb:#50709a}
 .cfl-red{background:#4a0808;--b1:#7a1010;--b2:#9e1a1a;--bb:#c45a5a;--k1:#7a1010;--k2:#9e1a1a;--kb:#c45a5a}
@@ -50,7 +53,7 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .lesson-progress{grid-column:1/-1;font:600 14px/1.4 ${SYS};letter-spacing:.02em;color:#c5a059;text-align:center}
 .action-frame>.tap-hint{width:100%}
 .cfl-solo>.tap-hint{grid-column:1/-1;width:75%;justify-self:center;padding:12px 32px 12px 30px}
-#R.cfl-tight .lesson-header{padding-top:12px;padding-bottom:calc(9px + var(--tx,0px) / 2)}#R.cfl-tight .cfl-intro-begin{margin-top:calc(8px + var(--tx,0px) / 2)}#R.cfl-tight .section-heading{margin-bottom:4px}#R.cfl-tight .diagram-card{margin-bottom:1px}#R.cfl-tight .step-card{margin:3px 0;padding-bottom:calc(6px + var(--tx,0px) / 2)}#R.cfl-tight .step-top{padding:6px 0 2px}#R.cfl-tight .step-card:not(.cfl-no-title){padding-bottom:calc(10px + var(--tx,0px) * .75)}#R.cfl-tight .step-desc{height:calc(var(--desc-h) - 12px)}#R.cfl-tight .cfl-no-title .step-desc{margin-top:16px;height:calc(var(--top-h) + var(--desc-h) - 34px)}#R.cfl-tight .step-card.cfl-no-title{padding-bottom:calc(6px + var(--tx,0px))}#R.cfl-tight .action-frame{padding-top:10px}#R.cfl-tight .cfl-big .step-top{height:calc(var(--top-h) + var(--desc-h) - var(--obj-h) - var(--lh) - 28px);padding:0}#R.cfl-tight .cfl-big .step-desc{height:calc(var(--desc-h) - 42px)}#R.cfl-tight .step-card:not(.cfl-no-title) .action-frame{padding-top:calc(14px + var(--tx,0px) / 4)}
+#R.cfl-tight .lesson-header{padding-top:12px;padding-bottom:calc(9px + var(--tx,0px) / 2)}#R.cfl-tight .cfl-intro-begin{margin-top:calc(8px + var(--tx,0px) / 2)}#R.cfl-tight .section-heading{margin-bottom:4px}#R.cfl-tight .diagram-card{margin-bottom:1px}#R.cfl-tight .step-card{margin:3px 0;padding-bottom:calc(6px + var(--tx,0px) / 2)}#R.cfl-tight .step-card:not(.cfl-big):not(.cfl-no-title) .step-top{height:auto;padding:6px 0 2px}#R.cfl-tight .step-card:not(.cfl-no-title){padding-bottom:calc(10px + var(--tx,0px) * .75)}#R.cfl-tight .step-desc{height:calc(var(--desc-h) - 12px)}#R.cfl-tight .cfl-no-title .step-desc{margin-top:16px;height:calc(var(--top-h) + var(--desc-h) - 34px)}#R.cfl-tight .step-card.cfl-no-title{padding-bottom:calc(6px + var(--tx,0px))}#R.cfl-tight .step-card .action-frame{padding-top:10px}#R.cfl-tight .cfl-big .step-top{height:calc(var(--top-h) + var(--desc-h) - var(--obj-h) - var(--lh) - 28px);padding:0}#R.cfl-tight .cfl-big .step-desc{height:calc(var(--desc-h) - 42px)}#R.cfl-tight .step-card:not(.cfl-no-title) .action-frame{padding-top:calc(14px - var(--sub-d,0px) + var(--tx,0px) / 4)}#R.cfl-tight .step-card.cfl-big .action-frame{padding-top:calc(14px + var(--tx,0px) / 4)}
 .cfl-quiz-heading{z-index:26;margin:10px 0 20px;padding-left:calc(10px + .25em);letter-spacing:.25em}
 .quiz-box{margin-bottom:10px;padding:14px 16px;border:5px solid #c5a059;border-radius:10px;background:#000;color:#fff;box-shadow:0 6px 24px rgba(19,50,35,.08);--b1:#171b19;--b2:#303733;--bb:#59665e;--k1:#171b19;--k2:#303733;--kb:#59665e}
 .quiz-options{display:flex;flex-direction:column;gap:14px}
@@ -74,6 +77,8 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .diagram-card{margin-bottom:3px}
 .step-card{margin:6px 0}
 .step-title{font-size:var(--title-px)}
+.step-card:not(.cfl-big) .step-title{font-size:var(--sub-px,var(--title-px))}
+.step-card:not(.cfl-big):not(.cfl-no-title) .step-top{height:var(--top-h);padding:0}
 .action-frame{column-gap:10px}
 .cfl-solo>.tap-hint{font-size:21px;padding:12px 24px 12px 22px}
 .cfl-quiz-heading{margin:6px 0 9px}
@@ -95,7 +100,6 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .quiz-box{margin-top:0!important;margin-bottom:8px!important}
 .quiz-box{position:relative;padding:18.5px!important}
 .lesson-header::after,.step-card::after,.quiz-box::after{content:"";position:absolute;inset:3px;border:1.5px solid rgba(255,250,240,.6);border-radius:8px;pointer-events:none}
-.cfl-qcard::after{content:"";position:absolute;inset:2.2% 3px;border:1.5px solid rgba(255,250,240,.6);border-radius:8px;pointer-events:none;z-index:3}
 .diagram-card>.cfl-qcard{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at center,#0b281a 55%,#061610 100%)}
 .cfl-qtext{width:84%;text-align:center;text-transform:uppercase;font-family:Gelasio,Georgia,"Times New Roman",serif;font-weight:700;line-height:1.16;color:#fffaf0;text-wrap:balance;text-shadow:.06em .06em 0 #c5a059}
 .quiz-box .quiz-btn{height:calc(var(--ans-h) - 2px)}
@@ -107,6 +111,9 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .cfl-correct:not(.cfl-wait) .quiz-btn.cfl-chosen[data-l]::before{color:#06331a}
 .cfl-incorrect:not(.cfl-wait) .quiz-btn.cfl-chosen[data-l]::before{color:#4a0606}
 #R .diagram-card{position:relative}
+#R .diagram-card.cfl-framed{padding:4.5px;background:#0b1f15}
+#R .diagram-card.cfl-framed>*{border-radius:6.5px}
+#R .diagram-card.cfl-framed::after{content:"";position:absolute;inset:3px;width:auto;aspect-ratio:auto;background:none;border:1.5px solid rgba(255,250,240,.6);border-radius:8px;pointer-events:none}
 #R .lesson-body{padding-left:0!important;padding-right:0!important}
 #R #cfl-diagram-heading,#R .cfl-quiz-heading{box-shadow:inset 0 2px #c5a059,inset 0 -2px #c5a059}
 #R .quiz-box,#R .quiz-box.quiz-box{padding:16px!important}
@@ -129,13 +136,20 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 #R #cfl-lesson-header{padding-bottom:16px!important}
 #R #cfl-lesson-header .objective-box{margin-left:6px!important;margin-right:6px!important;height:calc(var(--obj-h) - 1px)!important}
 
+#R .quiz-box .quiz-feedback.cfl-short{flex-direction:column;height:calc(var(--ans-h) - 2px);padding-top:0;padding-bottom:0}
+#R .quiz-box.cfl-wait .quiz-feedback{opacity:0;pointer-events:none}
+#R .quiz-box .quiz-feedback>.action-frame{width:100%;margin:10px 0 0!important;padding:0!important}
+#R .quiz-box .quiz-feedback>.action-frame>.lesson-progress{display:none}
+#R .quiz-box .quiz-feedback>.action-frame>.tap-hint{width:100%}
+#R .quiz-box.cfl-correct:not(.cfl-wait) .quiz-feedback .tap-hint{--k1:#06331a;--k2:#0d4727;--kb:#3a6b50}
+#R .quiz-box.cfl-incorrect:not(.cfl-wait) .quiz-feedback .tap-hint{--k1:#4a0606;--k2:#6b0d0d;--kb:#8a3a3a}
+#R .quiz-box.cfl-wait .quiz-btn:not(.cfl-chosen){background:#000!important;color:#959b98!important;border-color:transparent!important;box-shadow:none!important}
+#R .quiz-box.cfl-wait .quiz-btn:not(.cfl-chosen)[data-l]::before{color:#000!important;text-shadow:1px 0px 0 #333230,-1px 0px 0 #333230,0px 1px 0 #333230,0px -1px 0 #333230,0.7px 0.7px 0 #333230,-0.7px 0.7px 0 #333230,0.7px -0.7px 0 #333230,-0.7px -0.7px 0 #333230!important;z-index:1}
+#R .quiz-box.cfl-wait .quiz-btn:not(.cfl-chosen)[data-l]::after{content:"";position:absolute;inset:0;border:1px solid #333230;border-radius:inherit;z-index:0;pointer-events:none}
 #R .quiz-box.cfl-wait .quiz-btn.cfl-chosen{--b1:#fff;--b2:#fff;--bb:#c9c9c9;background:#fff!important;border:2px solid #c9c9c9!important;box-shadow:none!important;color:#000!important;text-shadow:none!important}
 #R .quiz-box.cfl-wait .quiz-btn.cfl-chosen *{color:#000!important;text-shadow:none!important}
 #R .quiz-box.cfl-wait .quiz-btn.cfl-chosen[data-l]::before{color:#c9c9c9!important;text-shadow:none!important;z-index:1}
 #R .quiz-box.cfl-wait .quiz-btn.cfl-chosen::after{display:none!important}
-#R .quiz-box.cfl-wait .quiz-btn:not(.cfl-chosen){background:#000!important;color:#959b98!important;border-color:transparent!important;box-shadow:none!important}
-#R .quiz-box.cfl-wait .quiz-btn:not(.cfl-chosen)[data-l]::before{color:#000!important;text-shadow:1px 0px 0 #333230,-1px 0px 0 #333230,0px 1px 0 #333230,0px -1px 0 #333230,0.7px 0.7px 0 #333230,-0.7px 0.7px 0 #333230,0.7px -0.7px 0 #333230,-0.7px -0.7px 0 #333230!important;z-index:1}
-#R .quiz-box.cfl-wait .quiz-btn:not(.cfl-chosen)[data-l]::after{content:"";position:absolute;inset:0;border:1px solid #333230;border-radius:inherit;z-index:0;pointer-events:none}
 `.replace(/(^|[{}])([^{}@]+)\{/g, function (m, a, sel) {
   return a + sel.split(",").map(function (x) { x = x.trim(); return x.indexOf("#R") === 0 ? x.replace("#R", "#cfl-lesson-root") : P + x; }).join(",") + "{";
 });
@@ -145,7 +159,7 @@ R.insertAdjacentHTML("beforeend", "<style>" + CSS + "</style>" +
 '<div class="lesson-wrapper" id="cfl-lesson-wrapper">' +
  '<div class="breadcrumb" role="heading" aria-level="2"><span class="cfl-course-name-lines"><span></span><span></span></span></div>' +
  '<div class="lesson-header" id="cfl-lesson-header"><div class="lesson-title" role="heading" aria-level="1"></div>' +
-  '<div class="objective-box cfl-box"><span class="cfl-paragraph-inner"></span></div><button type="button" class="tap-hint cfl-intro-begin"></button></div>' +
+  '<div class="objective-box cfl-box"><span class="cfl-paragraph-inner"></span></div><button type="button" class="tap-hint cfl-intro-quiz" hidden></button><button type="button" class="tap-hint cfl-intro-begin"></button></div>' +
  '<div class="lesson-body" id="cfl-lesson-body"><div class="cfl-top-anchor"></div>' +
   '<div class="section-heading" id="cfl-diagram-heading" role="heading" aria-level="2"><span></span></div>' +
   '<div class="diagram-card"><img class="diagram-img" id="cfl-stage-image" alt=""></div>' +
@@ -158,12 +172,24 @@ R.insertAdjacentHTML("beforeend", "<style>" + CSS + "</style>" +
  '</div><div class="lesson-footer"><span></span><span></span></div></div>');
 
 function $(s) { return R.querySelector(s); }
-var wrapper = $(".lesson-wrapper"), banner = $(".breadcrumb"), header = $(".lesson-header"), begin = $(".cfl-intro-begin");
+var wrapper = $(".lesson-wrapper"), banner = $(".breadcrumb"), header = $(".lesson-header"), begin = $(".cfl-intro-begin"), quizBtn = $(".cfl-intro-quiz");
 var body = $(".lesson-body"), anchor = $(".cfl-top-anchor"), heading = $("#cfl-diagram-heading"), stage = $(".diagram-card"), img = $("#cfl-stage-image");
 var card = $("#cfl-card"), frame = $("#cfl-action-frame"), count = $(".lesson-progress"), back = $(".nav-back"), next = $("#cfl-tap-hint");
 var qhead = $("#cfl-quiz-heading"), quiz = $("#cfl-quiz-box"), feedback = $(".quiz-feedback"), footer = $(".lesson-footer");
 function inner(el) { return el.querySelector(".cfl-paragraph-inner"); }
 
+/* ---------- Two buttons in the main header: Quiz (or Exam) on the left, Begin on the right. ---------- */
+function pairUp(label) {
+  var pair = document.createElement("div"); pair.className = "cfl-intro-pair";
+  begin.parentNode.insertBefore(pair, begin); pair.appendChild(quizBtn); pair.appendChild(begin);
+  quizBtn.textContent = label; quizBtn.hidden = false; B.begin = "Begin";
+}
+if (Q) { pairUp(B.quiz || "Quiz"); quizBtn.addEventListener("click", function () { goQuiz(); }); }
+/* Introduction and summary lessons (no quiz): Exam on the left. It does nothing until the lesson has an "examLink". */
+else {
+  pairUp(B.exam || "Exam"); quizBtn.classList.add("cfl-intro-exam");
+  quizBtn.addEventListener("click", function () { var u = String(C.examLink || ""); if (/^https:\/\//i.test(u)) window.open(u, "_top"); });
+}
 /* ---------- Fixed text ---------- */
 var bl = banner.querySelectorAll(".cfl-course-name-lines>span");
 bl[0].textContent = (C.banner || [])[0] || ""; bl[1].textContent = (C.banner || [])[1] || "";
@@ -332,6 +358,7 @@ function showLoop(u) {
 function media(i) {
   var c = i >= 1 && i <= n ? cards[i - 1] : null, url = i === 0 ? C.introImage : c ? c.image : Q && Q.image;
   var qc = stage.querySelector(".cfl-qcard");
+  stage.classList.add("cfl-framed");   /* same frame on every screen, the quiz question too, so the 16:9 box never changes size */
   if (Q && Q.question && i === n + 1) {   /* quiz: the question is drawn as a game-show card, no picture needed */
     var ov = stage.querySelector("video,iframe"); if (ov) ov.remove(); img.hidden = true; videoEnd = null;
     if (!qc) { qc = document.createElement("div"); qc.className = "cfl-qcard"; qc.innerHTML = '<div class="cfl-qtext"></div>'; stage.appendChild(qc); }
@@ -374,7 +401,8 @@ function render() {
     inner(card.querySelector(".step-desc")).innerHTML = c.text || "";
     if (frame.parentNode !== card) card.appendChild(frame);
   }
-  if (isQuiz && frame.parentNode !== quiz) quiz.appendChild(frame);
+  var home = S.result ? feedback : quiz;   /* after an answer the button sits inside the Correct / Incorrect box, like the exam */
+  if (isQuiz && frame.parentNode !== home) home.appendChild(frame);
   var lastSummary = !Q && isCard && i === total;   /* last card of a lesson with no quiz (Introduction, Summary): one Complete button, no Back */
   frame.classList.toggle("cfl-solo", !!isQuiz || lastSummary);
   count.textContent = isQuiz ? "" : i + " of " + n;   /* quiz is not counted as a page */
@@ -384,9 +412,10 @@ function render() {
   next.textContent = isQuiz ? (S.result === "correct" ? B.complete || "Complete" : B.tryAgain || "Try Again") : i < total ? B.next || "Next" : B.complete || "Complete";
   quiz.className = "quiz-box" + (S.result ? " cfl-done cfl-" + S.result : "") + (S.wait ? " cfl-wait" : "");
   answers.forEach(function (b, k) { b.disabled = !!S.result; b.classList.toggle("cfl-chosen", k === S.chosen); b.classList.toggle("cfl-right", S.result === "correct" && k === right); });
+  qhead.textContent = "◀︎ " + (S.result ? B.selected || "Selected" : B.selectOne || "Select One") + " ▶︎";   /* Selected as soon as an answer is tapped */
   feedback.hidden = !S.result;
-  inner(feedback).innerHTML = S.result ? (S.result === "correct" ? Q.right : Q.wrong) : "";
-  feedback.classList.toggle("cfl-short", !!S.result && inner(feedback).textContent.trim().length <= 20);   /* just "Correct" / "Not Quite": a one-line box, like the exam */
+  inner(feedback).innerHTML = S.result ? (S.result === "correct" ? "<strong>Correct</strong>" : "<strong>Incorrect</strong>") : "";
+  feedback.classList.toggle("cfl-short", !!S.result && inner(feedback).textContent.trim().length <= 20);   /* just "Correct" / "Incorrect": a one-line box, like the exam */
   media(i);
   layout(); sticky(); fitBig();
 }
@@ -423,11 +452,15 @@ probe.innerHTML = '<span class="step-title cfl-fit" style="display:inline-block;
 body.appendChild(probe);
 function vh() { return window.visualViewport ? visualViewport.height : innerHeight; }
 function setVar(k, v) { if (R.style.getPropertyValue(k) !== v) R.style.setProperty(k, v); }
+var SUB = 1.18;
 function layout() {
   var phone = (innerWidth || document.documentElement.clientWidth) <= 540, cs = getComputedStyle(body);
   var w = body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   if (w <= 0) return;
-  if (phone) setVar("--title-px", Math.min(26, (w - 42) * 0.0581).toFixed(2) + "px");
+  if (phone) {
+    var tp = Math.min(26, (w - 42) * 0.0581), sp = tp * SUB;   /* card headers: SUB times the lesson-name size */
+    setVar("--title-px", tp.toFixed(2) + "px"); setVar("--sub-px", sp.toFixed(2) + "px"); setVar("--sub-d", ((sp - tp) * 1.3).toFixed(2) + "px");
+  }
   var bar = phone ? 44 : heading.getBoundingClientRect().height;
   setVar("--bar", bar + "px");
   /* course banner: largest size where the reference lines fit, eased toward 11px */
@@ -460,13 +493,14 @@ function lwBar() {
   var h = vh(), el = document.elementFromPoint(innerWidth / 2, h - 2);
   for (var e = el; e && e !== document.body; e = e.parentElement) {
     if (R.contains(e)) return 0;
-    if (getComputedStyle(e).position === "fixed") return Math.max(0, h - e.getBoundingClientRect().top);
+    if (getComputedStyle(e).position === "fixed") { var bh = h - e.getBoundingClientRect().top; return e.contains(R) || bh > 140 ? 0 : Math.max(0, bh); }
   }
   return 0;
 }
 function tighten() {
+  if (!quiz.hidden) return;   /* quiz screen: keep the spacing the cards had, so nothing shifts going into the quiz */
   var was = R.classList.contains("cfl-tight"); R.classList.remove("cfl-tight");
-  var avail = vh() - lwBar(), need = 0, card = [].filter.call(R.querySelectorAll(".step-card"), function (c) { return c.offsetParent; })[0], dg = R.querySelector(".diagram-card");
+  var avail = vh() - lwBar(), need = 0, card = [].filter.call(R.querySelectorAll(".step-card"), function (c) { return c.id === "cfl-card" && c.offsetParent; })[0], dg = R.querySelector(".diagram-card");
   if (S.i === 0) { if (dg && dg.offsetParent) need = dg.getBoundingClientRect().bottom - R.getBoundingClientRect().top; }
   else if (card && dg) { var om = function (e) { var cs = getComputedStyle(e); return e.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); };
     need = om(heading) + om(dg) + om(card) - parseFloat(getComputedStyle(card).marginBottom); }
@@ -506,7 +540,7 @@ function glide(el, edge, ms, ease, done) {
   var jobs = list.map(function (s) {
     var vt = s === d ? (window.visualViewport && visualViewport.offsetTop) || 0 : s.getBoundingClientRect().top + s.clientTop;
     var r = el.getBoundingClientRect(), from = s.scrollTop;
-    var delta = edge === "top" ? r.top - vt : r.bottom - vt - (s === d ? vh() : s.clientHeight) + 16;
+    var delta = edge === "top" ? r.top - vt : r.bottom - vt - (s === d ? vh() - lwBar() : s.clientHeight) + 16;
     s.scrollTop = Math.max(0, Math.round(from + delta));
     return { s: s, from: from, to: s.scrollTop };
   });
@@ -599,11 +633,24 @@ function answer(k) {
   revealTimer = setTimeout(reveal, 1800);
   showQuizEnd();
 }
-function reveal() { clearTimeout(revealTimer); if (S.wait) { S.wait = false; quiz.classList.remove("cfl-wait"); playSound(S.result); } }
+function reveal() { clearTimeout(revealTimer); if (S.wait) { S.wait = false; quiz.classList.remove("cfl-wait"); playSound(S.result);
+  /* measure again now the box is showing: if the phone's bars moved and its bottom is cut off, finish the scroll (never after a touch) */
+  if (scrollTok === endTok) requestAnimationFrame(function () { if (scrollTok === endTok) glide(quiz, "bottom", 250, EASE.inOut); });
+} }
+var endTok = -1;
 function showQuizEnd() {
   requestAnimationFrame(function () { requestAnimationFrame(function () {
     glide(quiz, "bottom", 1000, EASE.inOut, function () { var left = 1100 - (performance.now() - answeredAt); clearTimeout(revealTimer); revealTimer = setTimeout(reveal, Math.max(0, left)); });
+    endTok = scrollTok;
   }); });
+}
+/* Quiz button: straight to the quiz at the end of the lesson. After an answer it brings up a new question. */
+function goQuiz() {
+  clearTimeout(blackTimer); clearTimeout(revealTimer);
+  if (S.result) nextQ();
+  S = { i: n + 1, started: true, black: true, result: "", chosen: -1, wait: false, playing: false };
+  render();
+  requestAnimationFrame(function () { requestAnimationFrame(function () { glide(anchor, "top", 400, EASE.smooth); }); });
 }
 begin.addEventListener("click", function () { if (S.playing || LOADING) return; if (S.i === 0 && !S.started) start(); else reset(false); });
 next.addEventListener("click", function () {
