@@ -92,7 +92,7 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .breadcrumb::after,#cfl-diagram-heading::after,.cfl-quiz-heading::after{content:"";position:absolute;inset:0;border:2px solid #c5a059;border-radius:6px;pointer-events:none}
 .breadcrumb::before,#cfl-diagram-heading::before,.cfl-quiz-heading::before{content:"";position:absolute;inset:0;background:#fff;z-index:-1;border-radius:6px}
 /* even spacing: the same gap between every bar, picture and card */
-.lesson-header{margin-top:8px!important;margin-bottom:5px!important}
+.lesson-header{margin-top:8px!important;margin-bottom:7px!important}
 #cfl-diagram-heading{margin-top:0!important;margin-bottom:8px!important}
 .diagram-card{margin-top:0!important;margin-bottom:8px!important}
 .step-card{margin-top:0!important;margin-bottom:8px!important}
@@ -134,7 +134,7 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 #R .step-card.cfl-no-title{padding:0 16px 16px!important}
 #R .step-card.cfl-no-title .step-desc{margin-top:16px!important;height:calc(var(--top-h) + var(--desc-h) - 18px - var(--cut,0px))!important}
 #R #cfl-lesson-header{padding-bottom:16px!important}
-#R #cfl-lesson-header .objective-box{margin-left:6px!important;margin-right:6px!important;height:calc(var(--obj-h) - 1px)!important}
+#R #cfl-lesson-header .objective-box{margin-left:6px!important;margin-right:6px!important;height:calc(var(--obj-h) - 1px - var(--icut,0px))!important}
 
 #R .quiz-box .quiz-feedback.cfl-short{flex-direction:column;height:calc(var(--ans-h) - 2px);padding-top:0;padding-bottom:0}
 #R .quiz-box.cfl-wait .quiz-feedback{opacity:0;pointer-events:none}
@@ -501,12 +501,12 @@ function lwBar() {
 }
 function tighten() {
   if (!quiz.hidden) return;   /* quiz screen: keep the spacing the cards had, so nothing shifts going into the quiz */
-  var was = R.classList.contains("cfl-tight"); R.classList.remove("cfl-tight"); R.style.setProperty("--cut", "0px");
+  var was = R.classList.contains("cfl-tight"); R.classList.remove("cfl-tight"); R.style.setProperty("--cut", "0px"); R.style.setProperty("--icut", "0px");
   var avail = vh() - lwBar(), need = 0, card = [].filter.call(R.querySelectorAll(".step-card"), function (c) { return c.id === "cfl-card" && c.offsetParent; })[0], dg = R.querySelector(".diagram-card");
   if (S.i === 0) { if (dg && dg.offsetParent) need = dg.getBoundingClientRect().bottom - R.getBoundingClientRect().top; }
   else if (card && dg) { var om = function (e) { var cs = getComputedStyle(e); return e.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); };
     need = om(heading) + om(dg) + om(card) - parseFloat(getComputedStyle(card).marginBottom); }
-  var tight = need > avail + 1 && (S.i === 0 || !(card && dg)), tx = 0;   /* lesson cards keep their spacing; their text box fits the screen instead (below) */
+  var tight = need > avail + 1 && !dg, tx = 0;   /* lesson cards keep their spacing; their text box fits the screen instead (below) */
   if (tight) { R.classList.add("cfl-tight"); R.style.setProperty("--tx", "0px");
     if (!(S.i === 0) && card && dg) { var om2 = function (e) { var cs = getComputedStyle(e); return e.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); };
       var need2 = om2(heading) + om2(dg) + om2(card) - parseFloat(getComputedStyle(card).marginBottom);
@@ -514,7 +514,9 @@ function tighten() {
     else if (S.i === 0 && dg && dg.offsetParent) tx = Math.max(0, Math.min(18, Math.floor(avail - (dg.getBoundingClientRect().bottom - R.getBoundingClientRect().top) - 4))); }
   R.style.setProperty("--tx", tx + "px");
   /* every card's gold border ends 8px above the bottom (the LearnWorlds bar), the same white space as between the cards: the text box takes up the difference */
-  if (!(S.i === 0) && card && dg) { R.style.setProperty("--tx", "0px"); var om3 = function (e) { var cs = getComputedStyle(e); return e.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); };
+  /* opening screen: the 16:9 under the lesson name ends 8px above the bottom too: the opening's paragraph box takes up the difference */
+  if (S.i === 0 && dg && dg.offsetParent) R.style.setProperty("--icut", Math.round((dg.getBoundingClientRect().bottom - R.getBoundingClientRect().top + 8 - avail) * 10) / 10 + "px");
+  if (!(S.i === 0) && card && dg) { R.style.setProperty("--tx", "0px"); var om3 = function (e) { var cs = getComputedStyle(e); return e.getBoundingClientRect().height + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); };
     var need3 = om3(heading) + om3(dg) + om3(card) - parseFloat(getComputedStyle(card).marginBottom);
     R.style.setProperty("--cut", Math.round((need3 + 8 - avail) * 10) / 10 + "px"); }
   if (tight !== was) relayout();
