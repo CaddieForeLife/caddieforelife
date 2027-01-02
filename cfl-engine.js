@@ -40,7 +40,7 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .section-heading>span{white-space:nowrap;overflow:hidden;max-width:100%;padding:6px;margin:-6px}
 .diagram-card{position:relative;margin-bottom:10px;border:5px solid #c5a059;border-radius:12px;background:#3d8a30;overflow:hidden;box-shadow:0 4px 14px rgba(197,160,89,.18)}
 .diagram-card>*{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#3d8a30;border:0}
-.step-card{position:relative;margin:10px 0;padding:0 16px 14px;border:5px solid #c5a059;border-radius:10px;color:#fff;box-shadow:0 6px 24px rgba(19,50,35,.08);overflow:hidden}
+.step-card{position:relative;margin:10px 0;padding:0 16px 16px;border:5px solid #c5a059;border-radius:10px;color:#fff;box-shadow:0 6px 24px rgba(19,50,35,.08);overflow:hidden}
 .step-top{display:flex;align-items:center;justify-content:center;padding:17px 0}
 .step-title{width:calc(100% + 12px);max-width:none;margin:-9px -6px;padding:9px 6px;font:700 16px ${SERIF};color:#fffaf0;text-align:center;text-shadow:${GOLD};white-space:nowrap;overflow:hidden}
 .step-desc{--lines:var(--desc-lines);height:var(--desc-h);padding:10px 14px 10px 16px}
@@ -79,7 +79,7 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .step-title{font-size:var(--title-px)}
 .step-card:not(.cfl-big) .step-title{font-size:var(--sub-px,var(--title-px))}
 .step-card:not(.cfl-big):not(.cfl-no-title) .step-top{height:var(--top-h);padding:0}
-.action-frame{column-gap:10px}
+.action-frame{column-gap:12px}
 .cfl-solo>.tap-hint{font-size:21px;padding:12px 24px 12px 22px}
 .cfl-quiz-heading{margin:6px 0 9px}
 .quiz-box{margin-bottom:6px}
@@ -332,6 +332,7 @@ function showVideo(u, onEnd, still) {
 function isMp4(u) { return /\.(mp4|webm|m4v)(\?|#|$)/i.test(u || ""); }
 /* The clean green shows at once, so the box is never blank while an animation loads. */
 var STILL = "https://cdn.jsdelivr.net/gh/CaddieForeLife/caddieforelife@main/images/green-still.jpg";
+var LOGO = "https://cdn.jsdelivr.net/gh/CaddieForeLife/caddieforelife@main/images/logo-still.jpg";   /* the school logo shows in any 16:9 box that has no picture yet */
 var BLOBS = {}, LOADING = false;   /* animations already downloaded for this lesson, and whether they are still coming */
 function posterOf(u) { return fresh(STILL); }   /* one shared green picture: loads once, then shows instantly on every card */
 function warmNext(i) {   /* quietly fetch the next card's animation so Next feels instant */
@@ -371,6 +372,7 @@ function media(i) {
   if (c && c.video) return showVideo(c.video);
   if (isMp4(url)) { if (BLOBS[url]) return showLoop(BLOBS[url]); showLoop(fresh(url)); return warmNext(i); }
   videoEnd = null;
+  if (!url) url = LOGO;
   if (old) old.remove(); img.hidden = false;
   img.style.visibility = url ? "" : "hidden";   /* no picture yet: plain green box, no description text */
   if (!url) return img.removeAttribute("src");
@@ -684,7 +686,7 @@ render();
    Begin fills with gold as it loads and turns on when everything is ready (or after 15 seconds at most). */
 (function preloadAll() {
   var list = [], seen = {};
-  cards.map(function (c) { return c.image; }).concat([C.introImage, Q && Q.image, STILL]).forEach(function (u) { if (u && !seen[u]) { seen[u] = 1; list.push(u); } });
+  cards.map(function (c) { return c.image; }).concat([C.introImage, Q && Q.image, STILL, LOGO]).forEach(function (u) { if (u && !seen[u]) { seen[u] = 1; list.push(u); } });
   var total = list.length, done = 0, finished = false;
   if (!total) return;
   LOADING = true;
