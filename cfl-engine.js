@@ -43,17 +43,17 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 .step-card{position:relative;margin:10px 0;padding:0 16px 16px;border:5px solid #c5a059;border-radius:10px;color:#fff;box-shadow:0 6px 24px rgba(19,50,35,.08);overflow:hidden}
 .step-top{display:flex;align-items:center;justify-content:center;padding:17px 0}
 .step-title{width:calc(100% + 12px);max-width:none;margin:-9px -6px;padding:9px 6px;font:700 16px ${SERIF};color:#fffaf0;text-align:center;text-shadow:${GOLD};white-space:nowrap;overflow:hidden}
-.step-desc{--lines:var(--desc-lines);height:var(--desc-h);padding:10px 14px 10px 16px}
+.step-desc{--lines:var(--desc-lines);height:calc(var(--desc-h) - var(--cut,0px));padding:10px 14px 10px 16px}
 .cfl-no-title .step-top{display:none}
-.cfl-big .step-top{height:calc(var(--top-h) + var(--desc-h) - var(--obj-h) - var(--lh));padding:0}
+.cfl-big .step-top{height:calc(var(--top-h) + var(--desc-h) - var(--obj-h) - var(--lh) - var(--cut,0px));padding:0}
 .cfl-big .step-desc{--lines:6;height:calc(var(--obj-h) + var(--lh))}
 .cfl-big .step-title{line-height:1.15;text-transform:uppercase}
-.cfl-no-title .step-desc{--lines:var(--par-lines);height:calc(var(--top-h) + var(--desc-h) - 14px);margin-top:14px}
+.cfl-no-title .step-desc{--lines:var(--par-lines);height:calc(var(--top-h) + var(--desc-h) - 14px - var(--cut,0px));margin-top:14px}
 .action-frame{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 12px;padding-top:6px}
 .lesson-progress{grid-column:1/-1;font:600 14px/1.4 ${SYS};letter-spacing:.02em;color:#c5a059;text-align:center}
 .action-frame>.tap-hint{width:100%}
 .cfl-solo>.tap-hint{grid-column:1/-1;width:75%;justify-self:center;padding:12px 32px 12px 30px}
-#R.cfl-tight .lesson-header{padding-top:12px;padding-bottom:calc(9px + var(--tx,0px) / 2)}#R.cfl-tight .cfl-intro-begin{margin-top:calc(8px + var(--tx,0px) / 2)}#R.cfl-tight .section-heading{margin-bottom:4px}#R.cfl-tight .diagram-card{margin-bottom:1px}#R.cfl-tight .step-card{margin:3px 0;padding-bottom:calc(6px + var(--tx,0px) / 2)}#R.cfl-tight .step-card:not(.cfl-big):not(.cfl-no-title) .step-top{height:auto;padding:6px 0 2px}#R.cfl-tight .step-card:not(.cfl-no-title){padding-bottom:calc(10px + var(--tx,0px) * .75)}#R.cfl-tight .step-desc{height:calc(var(--desc-h) - 12px)}#R.cfl-tight .cfl-no-title .step-desc{margin-top:16px;height:calc(var(--top-h) + var(--desc-h) - 34px)}#R.cfl-tight .step-card.cfl-no-title{padding-bottom:calc(6px + var(--tx,0px))}#R.cfl-tight .step-card .action-frame{padding-top:10px}#R.cfl-tight .cfl-big .step-top{height:calc(var(--top-h) + var(--desc-h) - var(--obj-h) - var(--lh) - 28px);padding:0}#R.cfl-tight .cfl-big .step-desc{height:calc(var(--desc-h) - 42px)}#R.cfl-tight .step-card:not(.cfl-no-title) .action-frame{padding-top:calc(14px - var(--sub-d,0px) + var(--tx,0px) / 4)}#R.cfl-tight .step-card.cfl-big .action-frame{padding-top:calc(14px + var(--tx,0px) / 4)}
+#R.cfl-tight .lesson-header{padding-top:12px;padding-bottom:calc(9px + var(--tx,0px) / 2)}#R.cfl-tight .cfl-intro-begin{margin-top:calc(8px + var(--tx,0px) / 2)}#R.cfl-tight .section-heading{margin-bottom:4px}#R.cfl-tight .diagram-card{margin-bottom:1px}#R.cfl-tight .step-card{margin:3px 0;padding-bottom:calc(6px + var(--tx,0px) / 2)}#R.cfl-tight .step-card:not(.cfl-big):not(.cfl-no-title) .step-top{height:auto;padding:6px 0 2px}#R.cfl-tight .step-card:not(.cfl-no-title){padding-bottom:calc(10px + var(--tx,0px) * .75)}#R.cfl-tight .step-desc{height:calc(var(--desc-h) - 12px - var(--cut,0px))}#R.cfl-tight .cfl-no-title .step-desc{margin-top:16px;height:calc(var(--top-h) + var(--desc-h) - 34px - var(--cut,0px))}#R.cfl-tight .step-card.cfl-no-title{padding-bottom:calc(6px + var(--tx,0px))}#R.cfl-tight .step-card .action-frame{padding-top:10px}#R.cfl-tight .cfl-big .step-top{height:calc(var(--top-h) + var(--desc-h) - var(--obj-h) - var(--lh) - 28px);padding:0}#R.cfl-tight .cfl-big .step-desc{height:calc(var(--desc-h) - 42px - var(--cut,0px))}#R.cfl-tight .step-card:not(.cfl-no-title) .action-frame{padding-top:calc(14px - var(--sub-d,0px) + var(--tx,0px) / 4)}#R.cfl-tight .step-card.cfl-big .action-frame{padding-top:calc(14px + var(--tx,0px) / 4)}
 .cfl-quiz-heading{z-index:26;margin:10px 0 20px;padding-left:calc(10px + .25em);letter-spacing:.25em}
 .quiz-box{margin-bottom:10px;padding:14px 16px;border:5px solid #c5a059;border-radius:10px;background:#000;color:#fff;box-shadow:0 6px 24px rgba(19,50,35,.08);--b1:#171b19;--b2:#303733;--bb:#59665e;--k1:#171b19;--k2:#303733;--kb:#59665e}
 .quiz-options{display:flex;flex-direction:column;gap:14px}
@@ -132,7 +132,7 @@ var CSS = '@import url("https://fonts.googleapis.com/css2?family=Gelasio:wght@40
 #R .cfl-quiz-heading.cfl-quiz-heading.cfl-quiz-heading{margin-top:0!important}
 #R .quiz-box .quiz-options{gap:14px!important}
 #R .step-card.cfl-no-title{padding:0 16px 16px!important}
-#R .step-card.cfl-no-title .step-desc{margin-top:16px!important;height:calc(var(--top-h) + var(--desc-h) - 18px)!important}
+#R .step-card.cfl-no-title .step-desc{margin-top:16px!important;height:calc(var(--top-h) + var(--desc-h) - 18px - var(--cut,0px))!important}
 #R #cfl-lesson-header{padding-bottom:16px!important}
 #R #cfl-lesson-header .objective-box{margin-left:6px!important;margin-right:6px!important;height:calc(var(--obj-h) - 1px)!important}
 
@@ -501,18 +501,22 @@ function lwBar() {
 }
 function tighten() {
   if (!quiz.hidden) return;   /* quiz screen: keep the spacing the cards had, so nothing shifts going into the quiz */
-  var was = R.classList.contains("cfl-tight"); R.classList.remove("cfl-tight");
+  var was = R.classList.contains("cfl-tight"); R.classList.remove("cfl-tight"); R.style.setProperty("--cut", "0px");
   var avail = vh() - lwBar(), need = 0, card = [].filter.call(R.querySelectorAll(".step-card"), function (c) { return c.id === "cfl-card" && c.offsetParent; })[0], dg = R.querySelector(".diagram-card");
   if (S.i === 0) { if (dg && dg.offsetParent) need = dg.getBoundingClientRect().bottom - R.getBoundingClientRect().top; }
   else if (card && dg) { var om = function (e) { var cs = getComputedStyle(e); return e.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); };
     need = om(heading) + om(dg) + om(card) - parseFloat(getComputedStyle(card).marginBottom); }
-  var tight = need > avail + 1, tx = 0;
+  var tight = need > avail + 1 && (S.i === 0 || !(card && dg)), tx = 0;   /* lesson cards keep their spacing; their text box fits the screen instead (below) */
   if (tight) { R.classList.add("cfl-tight"); R.style.setProperty("--tx", "0px");
     if (!(S.i === 0) && card && dg) { var om2 = function (e) { var cs = getComputedStyle(e); return e.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); };
       var need2 = om2(heading) + om2(dg) + om2(card) - parseFloat(getComputedStyle(card).marginBottom);
       tx = Math.max(0, Math.min(18, Math.floor(avail - need2 - 4))); }
     else if (S.i === 0 && dg && dg.offsetParent) tx = Math.max(0, Math.min(18, Math.floor(avail - (dg.getBoundingClientRect().bottom - R.getBoundingClientRect().top) - 4))); }
   R.style.setProperty("--tx", tx + "px");
+  /* every card's gold border ends 8px above the bottom (the LearnWorlds bar), the same white space as between the cards: the text box takes up the difference */
+  if (!(S.i === 0) && card && dg) { R.style.setProperty("--tx", "0px"); var om3 = function (e) { var cs = getComputedStyle(e); return e.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); };
+    var need3 = om3(heading) + om3(dg) + om3(card) - parseFloat(getComputedStyle(card).marginBottom);
+    R.style.setProperty("--cut", Math.round((need3 + 8 - avail) * 10) / 10 + "px"); }
   if (tight !== was) relayout();
 }
 /* banners hand over at the top of the screen */
